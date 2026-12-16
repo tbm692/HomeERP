@@ -112,10 +112,10 @@
     "apiKeyManagement": "API key management is handled in the API keys section above.",
     "apiScopeDesc": "Typical scopes: purchases:write, stock:write, catalog:read, admin:read",
     "apiExamples": "Examples: Alexa: homeerp/shopping/# plus OpenClaw agent X-API-Key header with scopes plus Custom IoT any topic under homeerp",
-    "nav.menu": "",
+    "nav.menu": "HomeERP",
     "nav.connection": "Connect",
     "nav.connect": "Connect",
-    "nav.connections": ""
+    "nav.connections": "Connections"
   },
   "common": {
     "save": "Save",
