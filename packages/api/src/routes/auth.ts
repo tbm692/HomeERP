@@ -34,12 +34,12 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
       .limit(1);
 
     if (!user || !user.isActive) {
-      return reply.code(401).send({ error: 'Unauthorized', message: 'Ungültige Anmeldedaten' });
+      return reply.code(401).send({ error: 'ERR_AUTH_REQUIRED', code: 'ERR_AUTH_REQUIRED', message: 'Ungültige Anmeldedaten' });
     }
 
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) {
-      return reply.code(401).send({ error: 'Unauthorized', message: 'Ungültige Anmeldedaten' });
+      return reply.code(401).send({ error: 'ERR_AUTH_REQUIRED', code: 'ERR_AUTH_REQUIRED', message: 'Ungültige Anmeldedaten' });
     }
 
     await db.update(schema.users)
@@ -79,7 +79,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     }
   }, async (request, reply) => {
     if (!request.authUser) {
-      return reply.code(401).send({ error: 'Unauthorized', message: 'Nicht angemeldet' });
+      return reply.code(401).send({ error: 'ERR_AUTH_REQUIRED', code: 'ERR_AUTH_REQUIRED', message: 'Nicht angemeldet' });
     }
     return {
       id: request.authUser.id,
@@ -112,7 +112,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     }
   }, async (request, reply) => {
     if (!request.authUser) {
-      return reply.code(401).send({ error: 'Unauthorized', message: 'Nicht angemeldet' });
+      return reply.code(401).send({ error: 'ERR_AUTH_REQUIRED', code: 'ERR_AUTH_REQUIRED', message: 'Nicht angemeldet' });
     }
     const token = app.jwt.sign(
       { id: request.authUser.id, email: request.authUser.email, name: request.authUser.name, isAdmin: request.authUser.isAdmin },

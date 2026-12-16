@@ -121,7 +121,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get('/users/:id', {
     schema: {
       params: userParamsSchema,
-      response: { 200: userResponseSchema, 404: z.object({ error: z.string(), message: z.string() }) },
+      response: { 200: userResponseSchema, 404: z.object({ error: z.string(), code: z.string().optional(), message: z.string(), requestId: z.string().optional() }) },
       tags: ['Admin - Users'],
       summary: 'Get user by ID',
       security: [{ cookieAuth: [], apiKeyAuth: [] }]
@@ -129,14 +129,14 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
     preHandler: [app.requireScope('admin:read')]
   }, async (request, reply) => {
     const [user] = await db.select().from(schema.users).where(eq(schema.users.id, request.params.id)).limit(1);
-    if (!user) return reply.code(404).send({ error: 'Not Found', message: 'User not found' });
+    if (!user) return reply.code(404).send({ error: 'ERR_NOT_FOUND', code: 'ERR_NOT_FOUND', message: 'User not found' });
     return toUserResponse(user);
   });
 
   app.post('/users', {
     schema: {
       body: createUserSchema,
-      response: { 201: userResponseSchema, 400: z.object({ error: z.string(), message: z.string(), details: z.array(z.object({ field: z.string(), message: z.string() })) }) },
+      response: { 201: userResponseSchema, 400: z.object({ error: z.string(), code: z.string().optional(), message: z.string(), details: z.array(z.object({ field: z.string(), message: z.string() })) }) },
       tags: ['Admin - Users'],
       summary: 'Create user',
       security: [{ cookieAuth: [], apiKeyAuth: [] }]
@@ -165,7 +165,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
     schema: {
       params: userParamsSchema,
       body: updateUserSchema,
-      response: { 200: userResponseSchema, 404: z.object({ error: z.string(), message: z.string() }) },
+      response: { 200: userResponseSchema, 404: z.object({ error: z.string(), code: z.string().optional(), message: z.string(), requestId: z.string().optional() }) },
       tags: ['Admin - Users'],
       summary: 'Update user',
       security: [{ cookieAuth: [], apiKeyAuth: [] }]
@@ -173,7 +173,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
     preHandler: [app.requireScope('admin:write')]
   }, async (request, reply) => {
     const [user] = await db.select().from(schema.users).where(eq(schema.users.id, request.params.id)).limit(1);
-    if (!user) return reply.code(404).send({ error: 'Not Found', message: 'User not found' });
+    if (!user) return reply.code(404).send({ error: 'ERR_NOT_FOUND', code: 'ERR_NOT_FOUND', message: 'User not found' });
 
     const updateData: any = { ...request.body, updatedAt: new Date() };
     const [updated] = await db.update(schema.users).set(updateData).where(eq(schema.users.id, request.params.id)).returning();
@@ -184,7 +184,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
     schema: {
       params: userParamsSchema,
       body: changePasswordSchema,
-      response: { 200: z.object({ success: z.boolean() }), 400: z.object({ error: z.string(), message: z.string() }), 404: z.object({ error: z.string(), message: z.string() }) },
+      response: { 200: z.object({ success: z.boolean() }), 400: z.object({ error: z.string(), code: z.string().optional(), message: z.string(), requestId: z.string().optional() }), 404: z.object({ error: z.string(), code: z.string().optional(), message: z.string(), requestId: z.string().optional() }) },
       tags: ['Admin - Users'],
       summary: 'Change user password',
       security: [{ cookieAuth: [], apiKeyAuth: [] }]
@@ -192,10 +192,10 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
     preHandler: [app.requireScope('admin:write')]
   }, async (request, reply) => {
     const [user] = await db.select().from(schema.users).where(eq(schema.users.id, request.params.id)).limit(1);
-    if (!user) return reply.code(404).send({ error: 'Not Found', message: 'User not found' });
+    if (!user) return reply.code(404).send({ error: 'ERR_NOT_FOUND', code: 'ERR_NOT_FOUND', message: 'User not found' });
 
     const valid = await bcrypt.compare(request.body.currentPassword, user.passwordHash);
-    if (!valid) return reply.code(400).send({ error: 'Validation Error', message: 'Current password is incorrect' });
+    if (!valid) return reply.code(400).send({ error: 'ERR_VALIDATION', code: 'ERR_VALIDATION', message: 'Current password is incorrect' });
 
     const passwordHash = await bcrypt.hash(request.body.newPassword, 12);
     await db.update(schema.users).set({ passwordHash, updatedAt: new Date() }).where(eq(schema.users.id, request.params.id));
@@ -206,7 +206,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
   app.delete('/users/:id', {
     schema: {
       params: userParamsSchema,
-      response: { 204: z.null(), 404: z.object({ error: z.string(), message: z.string() }), 400: z.object({ error: z.string(), message: z.string() }) },
+      response: { 204: z.null(), 404: z.object({ error: z.string(), code: z.string().optional(), message: z.string(), requestId: z.string().optional() }), 400: z.object({ error: z.string(), code: z.string().optional(), message: z.string(), requestId: z.string().optional() }) },
       tags: ['Admin - Users'],
       summary: 'Delete user',
       security: [{ cookieAuth: [], apiKeyAuth: [] }]
@@ -214,7 +214,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
     preHandler: [app.requireScope('admin:write')]
   }, async (request, reply) => {
     const [user] = await db.select().from(schema.users).where(eq(schema.users.id, request.params.id)).limit(1);
-    if (!user) return reply.code(404).send({ error: 'Not Found', message: 'User not found' });
+    if (!user) return reply.code(404).send({ error: 'ERR_NOT_FOUND', code: 'ERR_NOT_FOUND', message: 'User not found' });
     if (user.id === request.authUser?.id) return reply.code(400).send({ error: 'Validation Error', message: 'Cannot delete yourself' });
 
     await db.delete(schema.users).where(eq(schema.users.id, request.params.id));

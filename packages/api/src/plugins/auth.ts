@@ -121,9 +121,10 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
     }
 
     if (request.url.startsWith('/v1/')) {
-      return reply.code(401).send({ 
-        error: 'Unauthorized', 
-        message: 'Valid authentication required' 
+      return reply.code(401).send({
+        error: 'ERR_AUTH_REQUIRED',
+        code: 'ERR_AUTH_REQUIRED',
+        message: 'Valid authentication required'
       });
     }
   });
@@ -132,9 +133,10 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
     return async (request: any, reply: any) => {
       const scopes = request.authUser?.scopes || request.authApiKey?.scopes || [];
       if (!scopes.includes(scope) && !scopes.includes('*') && !request.authUser?.isAdmin) {
-        return reply.code(403).send({ 
-          error: 'Forbidden', 
-          message: `Required scope: ${scope}` 
+        return reply.code(403).send({
+          error: 'ERR_FORBIDDEN',
+          code: 'ERR_FORBIDDEN',
+          message: `Required scope: ${scope}`
         });
       }
     };
@@ -143,9 +145,10 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
   app.decorate('requireAdmin', () => {
     return async (request: any, reply: any) => {
       if (!request.authUser?.isAdmin) {
-        return reply.code(403).send({ 
-          error: 'Forbidden', 
-          message: 'Admin access required' 
+        return reply.code(403).send({
+          error: 'ERR_FORBIDDEN',
+          code: 'ERR_FORBIDDEN',
+          message: 'Admin access required'
         });
       }
     };
