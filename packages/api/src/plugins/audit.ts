@@ -1,4 +1,5 @@
 import { FastifyPluginAsync, FastifyRequest } from 'fastify';
+import fp from 'fastify-plugin';
 import { db, schema } from '@homeerp/db-postgres';
 import { randomUUID } from 'crypto';
 
@@ -100,3 +101,4 @@ export const auditPlugin: FastifyPluginAsync = async (app) => {
     });
   });
 };
+export default fp(auditPlugin, { name: 'audit-plugin', fastify: '5.x' });

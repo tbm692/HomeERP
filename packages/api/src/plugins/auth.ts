@@ -1,4 +1,4 @@
-import { FastifyPluginAsync } from 'fastify';
+import { FastifyPluginAsync, FastifyRequest, FastifyReply } from 'fastify';
 import { createHash } from 'crypto';
 import { db, schema } from '@homeerp/db-postgres';
 import { eq, and } from '@homeerp/db-postgres';
@@ -23,11 +23,17 @@ declare module 'fastify' {
     authUser?: AuthUser;
     authApiKey?: AuthApiKey;
   }
+  interface FastifyInstance {
+    requireScope: (scope: string) => (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+    requireAdmin: () => (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+  }
 }
 
+import fp from 'fastify-plugin';
+
 export const authPlugin: FastifyPluginAsync = async (app) => {
-  app.decorateRequest('authUser', null);
-  app.decorateRequest('authApiKey', null);
+  app.decorateRequest('authUser', undefined);
+  app.decorateRequest('authApiKey', undefined);
 
   const verifyApiKey = async (key: string) => {
     const keyHash = createHash('sha256').update(key).digest('hex');
@@ -142,3 +148,7 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
     };
   });
 };
+
+// fastify-plugin: skip encapsulation so requireScope/requireAdmin are
+// available on the root instance where modules register their routes.
+export default fp(authPlugin, { name: 'auth-plugin', fastify: '5.x' });

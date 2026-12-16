@@ -3,11 +3,35 @@
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src",
-    "composite": true
+    "composite": true,
+    "baseUrl": "..",
+    "paths": {
+      "@homeerp/modules-admin": [
+        "modules/admin/dist/index.js"
+      ],
+      "@homeerp/modules-catalog": [
+        "modules/catalog/dist/index.js"
+      ],
+      "@homeerp/modules-stock": [
+        "modules/stock/dist/index.js"
+      ],
+      "@homeerp/modules-receipts": [
+        "modules/receipts/dist/index.js"
+      ],
+      "@homeerp/modules-alerts": [
+        "modules/alerts/dist/index.js"
+      ],
+      "@homeerp/db-postgres": [
+        "db-postgres/dist/index.js"
+      ]
+    }
   },
-  "references": [
-    { "path": "../db-postgres" }
+  "include": [
+    "src/**/*"
   ],
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.d.ts"
+  ]
 }

@@ -41,20 +41,30 @@ import swaggerUI from '@fastify/swagger-ui';
 import sensible from '@fastify/sensible';
 import { env } from './config/env';
 import { registerModules } from './modules';
-import { authPlugin } from './plugins/auth';
-import { auditPlugin } from './plugins/audit';
+import authPlugin from './plugins/auth';
+import auditPlugin from './plugins/audit';
 import { errorHandler } from './plugins/error-handler';
 import { healthRoutes } from './routes/health';
 
+// Module registration: import the module objects and register them directly.
+// (Modules' own side-effect `registerModule()` calls resolve @homeerp/api to
+// dist/, which is a circular import with this file — so we register explicitly.)
+import { registerModule } from './modules';
+import { adminModule } from '@homeerp/modules-admin';
+import { catalogModule } from '@homeerp/modules-catalog';
+import { stockModule } from '@homeerp/modules-stock';
+import { receiptsModule } from '@homeerp/modules-receipts';
+import { alertsModule } from '@homeerp/modules-alerts';
+
+registerModule(adminModule);
+registerModule(catalogModule);
+registerModule(stockModule);
+registerModule(receiptsModule);
+registerModule(alertsModule);
+
 async function buildApp() {
   const app = fastify({
-    logger: {
-      level: env.LOG_LEVEL,
-      transport: env.NODE_ENV === 'development' ? {
-        target: 'pino-pretty',
-        options: { colorize: true, translateTime: 'HH:MM:ss Z' }
-      } : undefined
-    },
+    logger: { level: env.LOG_LEVEL },
     ajv: {
       customOptions: { strict: false }
     }
@@ -144,6 +154,6 @@ if (require.main === module) {
 
 export { buildApp };
 export { Module, ModuleContext, registerModule, registerModules } from './modules';
-export { authPlugin } from './plugins/auth';
-export { auditPlugin } from './plugins/audit';
+export { default as authPlugin } from './plugins/auth';
+export { default as auditPlugin } from './plugins/audit';
 export { errorHandler } from './plugins/error-handler';

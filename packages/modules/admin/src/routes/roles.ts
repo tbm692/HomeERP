@@ -1,4 +1,4 @@
-import '@homeerp/api';
+// type extensions in ./global.d.ts
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { db, schema, eq, desc, and, ilike, count } from '@homeerp/db-postgres';

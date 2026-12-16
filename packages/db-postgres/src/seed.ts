@@ -3,7 +3,7 @@ import * as schema from './schema/index.js';
 import { randomBytes, createHash } from 'crypto';
 
 async function hashPassword(password: string): Promise<string> {
-  const bcrypt = await import('bcryptjs');
+  const bcrypt = (await import('bcryptjs')).default;
   return bcrypt.hash(password, 12);
 }
 

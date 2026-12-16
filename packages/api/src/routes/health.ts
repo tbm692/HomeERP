@@ -39,7 +39,7 @@ export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.get('/ready', {
     schema: {
-      response: { 200: readyResponseSchema },
+      response: { 200: readyResponseSchema, 503: readyResponseSchema },
       tags: ['Health'],
       summary: 'Readiness check',
       description: 'Returns the readiness status of the API and its dependencies'

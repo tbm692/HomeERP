@@ -1,6 +1,10 @@
-/// <reference types="@homeerp/api" />
-import '@homeerp/api';
-import { Module } from '@homeerp/api';
+import type { FastifyInstance } from 'fastify';
+interface ModuleContext { env: any }
+export interface Module {
+  name: string;
+  version: string;
+  register: (app: FastifyInstance, ctx: ModuleContext) => Promise<void>;
+}
 import { userRoutes } from './routes/users';
 import { roleRoutes } from './routes/roles';
 import { apiKeyRoutes } from './routes/api-keys';
@@ -17,5 +21,3 @@ export const adminModule: Module = {
   }
 };
 
-import { registerModule } from '@homeerp/api';
-registerModule(adminModule);
