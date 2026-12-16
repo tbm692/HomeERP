@@ -22,7 +22,7 @@
         "modules/alerts/dist/index.d.ts"
       ],
       "@homeerp/db-postgres": [
-        "db-postgres/dist/index.d.ts"
+        "db-postgres/dist/index.js"
       ]
     }
   },

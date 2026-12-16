@@ -4,27 +4,7 @@
     "outDir": "dist",
     "rootDir": "src",
     "composite": true,
-    "baseUrl": "..",
-    "paths": {
-      "@homeerp/modules-admin": [
-        "modules/admin/dist/index.d.ts"
-      ],
-      "@homeerp/modules-catalog": [
-        "modules/catalog/dist/index.d.ts"
-      ],
-      "@homeerp/modules-stock": [
-        "modules/stock/dist/index.d.ts"
-      ],
-      "@homeerp/modules-receipts": [
-        "modules/receipts/dist/index.d.ts"
-      ],
-      "@homeerp/modules-alerts": [
-        "modules/alerts/dist/index.d.ts"
-      ],
-      "@homeerp/db-postgres": [
-        "db-postgres/dist/index.d.ts"
-      ]
-    }
+    "baseUrl": ".."
   },
   "include": [
     "src/**/*"
