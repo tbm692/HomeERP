@@ -251,8 +251,8 @@ const styles: Record<string, React.CSSProperties> = {
     top: 0,
     zIndex: 100
   },
-  topbarLeft: { display: 'flex', alignItems: 'center', gap: '12px' },
-  topbarRight: { display: 'flex', alignItems: 'center', gap: '12px' },
+  topbarLeft: { display: 'flex', alignItems: 'center', gap: '8px' },
+  topbarRight: { display: 'flex', alignItems: 'center', gap: '8px' },
   menuButton: {
     display: 'flex',
     background: 'none',
