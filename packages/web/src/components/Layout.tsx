@@ -308,7 +308,8 @@ const styles: Record<string, React.CSSProperties> = {
     color: 'var(--text-dim)',
     textDecoration: 'none',
     fontSize: '0.88rem',
-    fontWeight: 500
+    fontWeight: 500,
+    cursor: 'pointer'
   },
   navLinkActive: {
     backgroundColor: 'var(--accent-bg)',
