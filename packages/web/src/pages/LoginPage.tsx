@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { formatApiError } from '../lib/api';
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
@@ -22,7 +23,7 @@ export function LoginPage() {
       await login(email, password);
       navigate(from, { replace: true });
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Anmeldung fehlgeschlagen');
+      setError(formatApiError(err));
     } finally {
       setLoading(false);
     }

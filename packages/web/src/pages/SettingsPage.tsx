@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
-import { api } from '../lib/api';
+import { api, formatApiError } from '../lib/api';
 import type { ApiKey } from '../types/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -8,6 +8,8 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 export function SettingsPage() {
   const { user } = useAuth();
   const [showKeyModal, setShowKeyModal] = useState(false);
+  const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' });
+  const [pwMessage, setPwMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [newKeyName, setNewKeyName] = useState('');
   const [newKeyScopes, setNewKeyScopes] = useState<string[]>(['purchases:read', 'purchases:write', 'stock:read', 'stock:write', 'catalog:read']);
   const [createdKey, setCreatedKey] = useState<string | null>(null);
@@ -25,6 +27,20 @@ export function SettingsPage() {
     mutationFn: (id: string) => api.delete(`/v1/admin/api-keys/${id}`),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['api-keys'] }); setDeleteConfirm(null); }
   });
+
+  const changePwMutation = useMutation({
+    mutationFn: (data: { currentPassword: string; newPassword: string }) =>
+      api.post(`/v1/admin/users/${user?.id}/change-password`, data).then(r => r.data),
+    onSuccess: () => { setPwMessage({ type: 'ok', text: 'Passwort geändert.' }); setPwForm({ current: '', next: '', confirm: '' }); },
+    onError: (err: any) => setPwMessage({ type: 'err', text: formatApiError(err) })
+  });
+
+  const handleChangePw = () => {
+    setPwMessage(null);
+    if (pwForm.next !== pwForm.confirm) { setPwMessage({ type: 'err', text: 'ERR_VALIDATION: Neue Passwörter stimmen nicht überein' }); return; }
+    if (pwForm.next.length < 8) { setPwMessage({ type: 'err', text: 'ERR_VALIDATION: Neues Passwort muss mindestens 8 Zeichen haben' }); return; }
+    changePwMutation.mutate({ currentPassword: pwForm.current, newPassword: pwForm.next });
+  };
 
   const regenerateKeyMutation = useMutation({
     mutationFn: (id: string) => api.post(`/v1/admin/api-keys/${id}/regenerate`).then(r => r.data),
@@ -63,6 +79,32 @@ export function SettingsPage() {
             <div><strong>Letzter Login:</strong> {user?.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString('de-AT') : 'Nie'}</div>
           </div>
         </div>
+      </section>
+
+      <section style={styles.section}>
+        <h2 style={styles.sectionTitle}>Passwort ändern</h2>
+        {pwMessage && (
+          <div style={{ ...styles.warningText, backgroundColor: pwMessage.type === 'ok' ? '#e8f5e9' : '#ffebee', color: pwMessage.type === 'ok' ? '#2e7d32' : '#c62828' }}>
+            {pwMessage.text}
+          </div>
+        )}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '12px' }}>
+          <div>
+            <label style={styles.label}>Aktuelles Passwort</label>
+            <input type="password" value={pwForm.current} onChange={e => setPwForm({ ...pwForm, current: e.target.value })} style={styles.input} autoComplete="current-password" />
+          </div>
+          <div>
+            <label style={styles.label}>Neues Passwort</label>
+            <input type="password" value={pwForm.next} onChange={e => setPwForm({ ...pwForm, next: e.target.value })} style={styles.input} autoComplete="new-password" />
+          </div>
+          <div>
+            <label style={styles.label}>Neues Passwort bestätigen</label>
+            <input type="password" value={pwForm.confirm} onChange={e => setPwForm({ ...pwForm, confirm: e.target.value })} style={styles.input} autoComplete="new-password" />
+          </div>
+        </div>
+        <button onClick={handleChangePw} disabled={changePwMutation.isPending || !pwForm.current || !pwForm.next} style={styles.addButton}>
+          {changePwMutation.isPending ? 'Speichere...' : 'Passwort ändern'}
+        </button>
       </section>
 
       <section style={styles.section}>
