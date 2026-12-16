@@ -91,12 +91,12 @@ const stockListResponseSchema = z.object({
 });
 
 const stockSummarySchema = z.object({
-  totalProducts: z.number(),
+  totalProducts: z.coerce.number(),
   totalQuantity: z.string(),
   totalValue: z.string(),
-  lowStockCount: z.number(),
-  expiredCount: z.number(),
-  expiringSoonCount: z.number()
+  lowStockCount: z.coerce.number(),
+  expiredCount: z.coerce.number(),
+  expiringSoonCount: z.coerce.number()
 });
 
 function toStockResponse(stock: any) {
@@ -184,22 +184,22 @@ export const stockRoutes: FastifyPluginAsyncZod = async (app) => {
   }, async (request, reply) => {
     const [summary] = await db.select({
       totalProducts: count(schema.stock.id),
-      totalQuantity: sql<string>`COALESCE(SUM(${schema.stock.quantity}), 0)`,
-      totalValue: sql<string>`COALESCE(SUM(${schema.stock.quantity} * ${schema.stock.purchasePrice}), 0)`,
-      lowStockCount: sql<number>`COUNT(*) FILTER (WHERE ${schema.stock.quantity} - ${schema.stock.reservedQuantity} <= ${schema.products.minStockLevel})`,
-      expiredCount: sql<number>`COUNT(*) FILTER (WHERE ${schema.stock.expiryDate} IS NOT NULL AND ${schema.stock.expiryDate} < NOW())`,
-      expiringSoonCount: sql<number>`COUNT(*) FILTER (WHERE ${schema.stock.expiryDate} IS NOT NULL AND ${schema.stock.expiryDate} BETWEEN NOW() AND NOW() + INTERVAL '30 days')`
+      totalQuantity: sql<string>`COALESCE(SUM(${schema.stock.quantity}), 0)::text`,
+      totalValue: sql<string>`COALESCE(SUM(${schema.stock.quantity} * ${schema.stock.purchasePrice}), 0)::text`,
+      lowStockCount: sql<string>`COUNT(*) FILTER (WHERE ${schema.stock.quantity} - ${schema.stock.reservedQuantity} <= ${schema.products.minStockLevel})::text`,
+      expiredCount: sql<string>`COUNT(*) FILTER (WHERE ${schema.stock.expiryDate} IS NOT NULL AND ${schema.stock.expiryDate} < NOW())::text`,
+      expiringSoonCount: sql<string>`COUNT(*) FILTER (WHERE ${schema.stock.expiryDate} IS NOT NULL AND ${schema.stock.expiryDate} BETWEEN NOW() AND NOW() + INTERVAL '30 days')::text`
     })
       .from(schema.stock)
       .leftJoin(schema.products, eq(schema.stock.productId, schema.products.id));
 
     return {
-      totalProducts: summary.totalProducts,
-      totalQuantity: summary.totalQuantity,
-      totalValue: summary.totalValue,
-      lowStockCount: summary.lowStockCount,
-      expiredCount: summary.expiredCount,
-      expiringSoonCount: summary.expiringSoonCount
+      totalProducts: Number(summary.totalProducts),
+      totalQuantity: String(summary.totalQuantity),
+      totalValue: String(summary.totalValue),
+      lowStockCount: Number(summary.lowStockCount),
+      expiredCount: Number(summary.expiredCount),
+      expiringSoonCount: Number(summary.expiringSoonCount)
     };
   });
 
