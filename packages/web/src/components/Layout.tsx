@@ -223,7 +223,7 @@ export function Layout() {
           color: var(--text-dim);
           border-radius: 6px;
           margin-bottom: 2px;
-          cursor: text;
+          cursor: pointer;
           background: var(--bg-elev);
           display: flex;
           align-items: center;
@@ -360,7 +360,7 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '1rem',
     fontWeight: 500,
     textAlign: 'left',
-    cursor: 'text'
+    cursor: 'pointer'
   },
   navLinkActive: {
     backgroundColor: 'var(--accent-bg)',
