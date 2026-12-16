@@ -1,10 +1,10 @@
 import { pgTable, uuid, varchar, text, timestamp, boolean, numeric, integer, index, pgEnum, jsonb } from 'drizzle-orm/pg-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { users } from './users';
-import { receipts } from './receipts';
-import { products } from './products';
-import { units } from './units';
+import { users } from './users.js';
+import { receipts } from './receipts.js';
+import { products } from './products.js';
+import { units } from './units.js';
 
 export const receiptItemStatusEnum = pgEnum('receipt_item_status', ['normal', 'discounted', 'returned', 'free']);
 

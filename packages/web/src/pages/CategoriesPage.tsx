@@ -72,7 +72,7 @@ export function CategoriesPage() {
                 </tr>
               </thead>
               <tbody>
-                {data?.data?.map(cat => (
+                {data?.data?.map((cat: Category) => (
                   <tr key={cat.id}>
                     <td>{cat.icon || '📦'}</td>
                     <td style={styles.cellName}>{cat.name}</td>

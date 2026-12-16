@@ -15,7 +15,7 @@ export function ProductFormModal({ product, onClose, onSubmit, loading }: Produc
     sku: '', barcode: '', name: '', description: '',
     categoryId: '', unitId: '', defaultPurchasePrice: '', defaultSalesPrice: '',
     taxRate: '20.00', minStockLevel: 0, maxStockLevel: '',
-    status: 'active' as const, imageUrl: ''
+    status: 'active' as 'active' | 'inactive' | 'archived', imageUrl: ''
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 

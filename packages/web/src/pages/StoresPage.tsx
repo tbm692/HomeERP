@@ -72,7 +72,7 @@ export function StoresPage() {
                 </tr>
               </thead>
               <tbody>
-                {data?.data?.map(store => (
+                {data?.data?.map((store: Store) => (
                   <tr key={store.id}>
                     <td style={styles.cellName}>{store.name}</td>
                     <td>{store.slug}</td>

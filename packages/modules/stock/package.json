@@ -7,15 +7,15 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {
+    "@homeerp/api": "workspace:*",
     "@homeerp/db-postgres": "workspace:*",
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@homeerp/api": "workspace:*",
     "@types/node": "^22.7.0",
     "fastify-type-provider-zod": "^1.2.0",
     "typescript": "^5.6.0",

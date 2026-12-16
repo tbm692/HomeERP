@@ -1,3 +1,5 @@
+/// <reference types="@homeerp/api" />
+import '@homeerp/api';
 import { Module } from '@homeerp/api';
 import { stockRoutes } from './routes/stock';
 import { movementRoutes } from './routes/movements';

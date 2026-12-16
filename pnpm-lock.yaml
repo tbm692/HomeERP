@@ -41,6 +41,9 @@ importers:
       '@fastify/swagger-ui':
         specifier: ^4.0.0
         version: 4.2.0
+      '@fastify/type-provider-typebox':
+        specifier: ^4.0.0
+        version: 4.1.0(@sinclair/typebox@0.33.24)
       '@homeerp/db-postgres':
         specifier: workspace:*
         version: link:../db-postgres
@@ -112,9 +115,15 @@ importers:
 
   packages/modules/admin:
     dependencies:
+      '@homeerp/api':
+        specifier: workspace:*
+        version: link:../../api
       '@homeerp/db-postgres':
         specifier: workspace:*
         version: link:../../db-postgres
+      bcryptjs:
+        specifier: ^2.4.3
+        version: 2.4.3
       fastify-type-provider-zod:
         specifier: ^1.2.0
         version: 1.2.0(fastify@4.29.1)(zod@3.25.76)
@@ -122,6 +131,9 @@ importers:
         specifier: ^3.23.8
         version: 3.25.76
     devDependencies:
+      '@types/bcryptjs':
+        specifier: ^2.4.6
+        version: 2.4.6
       '@types/node':
         specifier: ^22.7.0
         version: 22.20.8
@@ -134,6 +146,9 @@ importers:
 
   packages/modules/alerts:
     dependencies:
+      '@homeerp/api':
+        specifier: workspace:*
+        version: link:../../api
       '@homeerp/db-postgres':
         specifier: workspace:*
         version: link:../../db-postgres
@@ -141,9 +156,6 @@ importers:
         specifier: ^3.23.8
         version: 3.25.76
     devDependencies:
-      '@homeerp/api':
-        specifier: workspace:*
-        version: link:../../api
       '@types/node':
         specifier: ^22.7.0
         version: 22.20.8
@@ -159,6 +171,9 @@ importers:
 
   packages/modules/catalog:
     dependencies:
+      '@homeerp/api':
+        specifier: workspace:*
+        version: link:../../api
       '@homeerp/db-postgres':
         specifier: workspace:*
         version: link:../../db-postgres
@@ -181,6 +196,9 @@ importers:
 
   packages/modules/receipts:
     dependencies:
+      '@homeerp/api':
+        specifier: workspace:*
+        version: link:../../api
       '@homeerp/db-postgres':
         specifier: workspace:*
         version: link:../../db-postgres
@@ -188,9 +206,6 @@ importers:
         specifier: ^3.23.8
         version: 3.25.76
     devDependencies:
-      '@homeerp/api':
-        specifier: workspace:*
-        version: link:../../api
       '@types/node':
         specifier: ^22.7.0
         version: 22.20.8
@@ -206,6 +221,9 @@ importers:
 
   packages/modules/stock:
     dependencies:
+      '@homeerp/api':
+        specifier: workspace:*
+        version: link:../../api
       '@homeerp/db-postgres':
         specifier: workspace:*
         version: link:../../db-postgres
@@ -213,9 +231,6 @@ importers:
         specifier: ^3.23.8
         version: 3.25.76
     devDependencies:
-      '@homeerp/api':
-        specifier: workspace:*
-        version: link:../../api
       '@types/node':
         specifier: ^22.7.0
         version: 22.20.8
@@ -1461,6 +1476,11 @@ packages:
   '@fastify/swagger@8.15.0':
     resolution: {integrity: sha512-zy+HEEKFqPMS2sFUsQU5X0MHplhKJvWeohBwTCkBAJA/GDYGLGUWQaETEhptiqxK7Hs0fQB9B4MDb3pbwIiCwA==}
 
+  '@fastify/type-provider-typebox@4.1.0':
+    resolution: {integrity: sha512-mXNBaBEoS6Yf4/O2ujNhu9yEZwvBC7niqRESsiftE9NP1hV6ZdV3ZsFbPf1S520BK3rTZ0F28zr+sMdIXNJlfw==}
+    peerDependencies:
+      '@sinclair/typebox': '>=0.26 <=0.33'
+
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
     engines: {node: '>=18.18.0'}
@@ -1707,6 +1727,9 @@ packages:
     resolution: {integrity: sha512-YYcodNoko0rmfbnCZIy5m9TXIHNy1c5AxtQBANLZqvUQCVY5EmV4rZNQes15IIk/xJg9ISV0FVie4IzdWTOe8Q==}
     cpu: [x64]
     os: [win32]
+
+  '@sinclair/typebox@0.33.24':
+    resolution: {integrity: sha512-91up4t0BLjfkCZ4Ap/BcgaPrMaX6n0I2YRu+kc03xGhLy9G3N05nbTpnK8q7GXdv0PxwUoxi67A8o3Wr5U7j3w==}
 
   '@tanstack/query-core@5.108.7':
     resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
@@ -4866,6 +4889,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@fastify/type-provider-typebox@4.1.0(@sinclair/typebox@0.33.24)':
+    dependencies:
+      '@sinclair/typebox': 0.33.24
+
   '@humanfs/core@0.19.2':
     dependencies:
       '@humanfs/types': 0.15.0
@@ -5051,6 +5078,8 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.71.1':
     optional: true
+
+  '@sinclair/typebox@0.33.24': {}
 
   '@tanstack/query-core@5.108.7': {}
 

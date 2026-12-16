@@ -23,10 +23,26 @@ export function Layout() {
 
   return (
     <div style={styles.container}>
+      <style>{`
+        @media (max-width: 768px) {
+          .homeerp-nav {
+            display: ${mobileMenuOpen ? 'flex' : 'none'};
+            flex-direction: column;
+            position: absolute;
+            top: 64px;
+            left: 0;
+            right: 0;
+            background-color: #fff;
+            padding: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+          }
+          .homeerp-mobile-menu-button { display: block; }
+        }
+      `}</style>
       <header style={styles.header}>
         <div style={styles.headerLeft}>
           <h1 style={styles.logo}>HomeERP</h1>
-          <nav style={styles.nav} aria-label="Hauptnavigation">
+          <nav className="homeerp-nav" style={styles.nav} aria-label="Hauptnavigation">
             {navigation.map(item => (
               <NavLink
                 key={item.path}
@@ -51,6 +67,7 @@ export function Layout() {
           </div>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="homeerp-mobile-menu-button"
             style={styles.mobileMenuButton}
             aria-expanded={mobileMenuOpen}
             aria-label="Menü umschalten"
@@ -158,8 +175,3 @@ const styles: Record<string, React.CSSProperties> = {
     boxSizing: 'border-box'
   }
 };
-
-@media (maxWidth: 768px) {
-  styles.nav = { display: mobileMenuOpen ? 'flex' : 'none', flexDirection: 'column', position: 'absolute', top: '64px', left: 0, right: 0, backgroundColor: '#fff', padding: '16px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' };
-  styles.mobileMenuButton = { ...styles.mobileMenuButton, display: 'block' };
-}

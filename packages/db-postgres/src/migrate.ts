@@ -1,5 +1,5 @@
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
-import { db, sql } from './index';
+import { db, pg } from './index.js';
 
 async function runMigrations() {
   console.log('Running migrations...');
@@ -11,7 +11,7 @@ async function runMigrations() {
     console.error('Migration failed:', error);
     throw error;
   } finally {
-    await sql.end();
+    await pg.end();
   }
 }
 

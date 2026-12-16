@@ -1,7 +1,7 @@
 import { pgTable, uuid, varchar, text, timestamp, boolean, integer, index, uniqueIndex, pgEnum, numeric, jsonb } from 'drizzle-orm/pg-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { users } from './users';
+import { users } from './users.js';
 
 export const locationTypeEnum = pgEnum('location_type', ['warehouse', 'shelf', 'bin', 'fridge', 'freezer', 'pantry', 'other']);
 

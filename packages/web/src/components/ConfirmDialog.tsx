@@ -1,5 +1,3 @@
-import { ReactNode } from 'react';
-
 interface ConfirmDialogProps {
   title: string;
   message: string;

@@ -1,4 +1,4 @@
-import { FastifyPluginAsync } from 'fastify';
+import { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import { db, schema } from '@homeerp/db-postgres';
 import { randomUUID } from 'crypto';
 
@@ -11,10 +11,17 @@ declare module 'fastify' {
   }
 }
 
+function getRequestId(request: any): string {
+  const id = request.id;
+  if (typeof id === 'string') return id;
+  if (Buffer.isBuffer(id)) return id.toString('hex');
+  return randomUUID();
+}
+
 export const auditPlugin: FastifyPluginAsync = async (app) => {
   app.addHook('onRequest', async (request) => {
-    request.auditContext = {
-      requestId: request.id || randomUUID(),
+    (request as any).auditContext = {
+      requestId: getRequestId(request),
       startTime: Date.now()
     };
   });
@@ -27,9 +34,11 @@ export const auditPlugin: FastifyPluginAsync = async (app) => {
     
     if (!shouldAudit) return;
 
-    const user = request.user;
-    const apiKey = request.apiKey;
-    const durationMs = Date.now() - request.auditContext?.startTime;
+    const user = request.authUser;
+    const apiKey = request.authApiKey;
+    const startTime = (request as any).auditContext?.startTime ?? Date.now();
+    const durationMs = Date.now() - startTime;
+    const requestId = (request as any).auditContext?.requestId ?? getRequestId(request);
 
     try {
       await db.insert(schema.auditLog).values({
@@ -37,12 +46,12 @@ export const auditPlugin: FastifyPluginAsync = async (app) => {
         apiKeyId: apiKey?.id,
         action: `${request.method}:${request.routeOptions?.url || request.url}`,
         resource: request.routeOptions?.url || request.url,
-        resourceId: request.params?.id as string || undefined,
+        resourceId: (request.params as any)?.id as string || undefined,
         method: request.method,
         path: request.url,
         ipAddress: request.ip,
         userAgent: request.headers['user-agent'],
-        requestId: request.auditContext?.requestId,
+        requestId,
         success: reply.statusCode < 400,
         durationMs,
         metadata: {
@@ -51,11 +60,11 @@ export const auditPlugin: FastifyPluginAsync = async (app) => {
         }
       });
     } catch (err) {
-      app.log.error({ err, requestId: request.auditContext?.requestId }, 'Audit log failed');
+      app.log.error({ err, requestId }, 'Audit log failed');
     }
   });
 
-  app.decorate('audit', async (data: {
+  app.decorate('audit', async function(this: any, data: {
     action: string;
     resource: string;
     resourceId?: string;
@@ -64,10 +73,12 @@ export const auditPlugin: FastifyPluginAsync = async (app) => {
     metadata?: Record<string, unknown>;
     success?: boolean;
     errorMessage?: string;
-  }) => {
+  }) {
     const request = this as any;
-    const user = request.user;
-    const apiKey = request.apiKey;
+    const user = request.authUser;
+    const apiKey = request.authApiKey;
+    const startTime = request.auditContext?.startTime ?? Date.now();
+    const requestId = request.auditContext?.requestId ?? getRequestId(request);
 
     await db.insert(schema.auditLog).values({
       userId: user?.id,
@@ -79,13 +90,13 @@ export const auditPlugin: FastifyPluginAsync = async (app) => {
       path: request.url,
       ipAddress: request.ip,
       userAgent: request.headers['user-agent'],
-      requestId: request.auditContext?.requestId,
+      requestId,
       before: data.before,
       after: data.after,
       metadata: data.metadata,
       success: data.success ?? true,
       errorMessage: data.errorMessage,
-      durationMs: Date.now() - (request.auditContext?.startTime || Date.now())
+      durationMs: Date.now() - startTime
     });
   });
 };

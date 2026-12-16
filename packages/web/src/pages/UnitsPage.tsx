@@ -73,7 +73,7 @@ export function UnitsPage() {
                 </tr>
               </thead>
               <tbody>
-                {data?.data?.map(unit => (
+                {data?.data?.map((unit: Unit) => (
                   <tr key={unit.id}>
                     <td style={styles.cellCode}>{unit.code}</td>
                     <td style={styles.cellName}>{unit.name}</td>
