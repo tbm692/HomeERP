@@ -414,6 +414,7 @@ const styles: Record<string, React.CSSProperties> = {
     padding: '0 8px'
   },
   connectModalContent: {
-    padding: '24px'
+    padding: '24px',
+    textAlign: 'left'
   }
 };
