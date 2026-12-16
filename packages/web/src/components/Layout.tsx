@@ -217,17 +217,17 @@ export function Layout() {
         }
         .homeerp-sidebar .groupContainer { margin-bottom: 8px; }
         .homeerp-sidebar .groupHeader {
-          padding: 8px 10px;
-          font-size: 0.8rem;
-          font-weight: 600;
+          padding: 4px 8px;
+          font-size: 0.85rem;
+          font-weight: 500;
           color: var(--text-dim);
-          border-radius: 6px;
+          border-radius: 4px;
           margin-bottom: 2px;
           cursor: pointer;
           background: var(--bg-elev);
           display: flex;
           align-items: center;
-          gap: 6px;
+          gap: 4px;
           user-select: none;
           transition: background 0.15s, color 0.15s;
         }
@@ -353,11 +353,11 @@ const styles: Record<string, React.CSSProperties> = {
   nav: { display: 'flex', flexDirection: 'column', gap: '1px' },
   navLink: {
     display: 'block',
-    padding: '10px 16px',
-    borderRadius: '8px',
+    padding: '4px 8px',
+    borderRadius: '4px',
     color: 'var(--text-dim)',
     textDecoration: 'none',
-    fontSize: '1rem',
+    fontSize: '0.85rem',
     fontWeight: 500,
     textAlign: 'left',
     cursor: 'pointer'
