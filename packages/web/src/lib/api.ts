@@ -12,18 +12,19 @@ api.interceptors.response.use(
   response => response,
   async error => {
     const originalRequest = error.config;
-    
-    if (error.response?.status === 401 && !originalRequest._retry) {
+
+    // Only attempt refresh for non-auth endpoints; on /auth/* just propagate
+    const isAuthCall = originalRequest.url?.includes('/auth/');
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthCall) {
       originalRequest._retry = true;
-      
       try {
-        await axios.post('/v1/auth/refresh', {}, { withCredentials: true });
+        await api.post('/auth/refresh');
         return api(originalRequest);
       } catch {
-        window.location.href = '/login';
+        // session expired — let the app handle redirect via useAuth state
       }
     }
-    
+
     return Promise.reject(error);
   }
 );
