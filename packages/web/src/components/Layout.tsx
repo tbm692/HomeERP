@@ -353,12 +353,13 @@ const styles: Record<string, React.CSSProperties> = {
   nav: { display: 'flex', flexDirection: 'column', gap: '1px' },
   navLink: {
     display: 'block',
-    padding: '6px 10px',
-    borderRadius: '6px',
+    padding: '10px 16px',
+    borderRadius: '8px',
     color: 'var(--text-dim)',
     textDecoration: 'none',
-    fontSize: '0.88rem',
+    fontSize: '1rem',
     fontWeight: 500,
+    textAlign: 'left',
     cursor: 'pointer'
   },
   navLinkActive: {
