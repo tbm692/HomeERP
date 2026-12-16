@@ -16,14 +16,37 @@ export function Layout() {
     navigate('/login');
   };
 
-  // Reddit-style: text-only, no icons/emojis
+  // Reddit-style: text-only, no icons/emojis — functional groups
   const navigation = [
-    { path: '/', label: t('nav.dashboard') },
-    { path: '/products', label: t('nav.products') },
-    { path: '/categories', label: t('nav.categories') },
-    { path: '/units', label: t('nav.units') },
-    { path: '/stores', label: t('nav.stores') },
-    { path: '/settings', label: t('nav.settings') }
+    // @ts-ignore
+    { group: 'wms', label: t('nav.wms'), items: [
+      { path: '/stock', label: t('nav.stock') },
+      { path: '/stock-movements', label: t('nav.stockMovements') },
+      { path: '/low-stock', label: t('nav.lowStock') }
+    ]},
+    // @ts-ignore
+    { group: 'statistics', label: t('nav.statistics'), items: [
+      { path: '/stats/overview', label: t('nav.statOverview') },
+      { path: '/stats/predictions', label: t('nav.statPredictions') }
+    ]},
+    // @ts-ignore
+    { group: 'purchasing', label: t('nav.purchasing'), items: [
+      { path: '/purchases', label: t('nav.purchases') },
+      { path: '/orders', label: t('nav.orders') }
+    ]},
+    // @ts-ignore
+    { group: 'smart-home', label: t('nav.smartHome'), items: [
+      { path: '/mqtt', label: t('nav.mqtt') },
+      { path: '/devices', label: t('nav.devices') }
+    ]},
+    // @ts-ignore
+    { group: 'catalog', label: t('nav.catalog'), items: [
+      { path: '/products', label: t('nav.products') },
+      { path: '/categories', label: t('nav.categories') },
+      { path: '/units', label: t('nav.units') }
+    ]},
+    // @ts-ignore
+    { path: '/settings', label: t('nav.settings'), isSection: true }
   ];
 
   return (
@@ -54,20 +77,48 @@ export function Layout() {
         {/* Left sidebar, Reddit-style */}
         <aside className={`homeerp-sidebar ${mobileMenuOpen ? 'open' : ''}`} style={styles.sidebar}>
           <nav style={styles.nav} aria-label={t('nav.toggleMenu')}>
-            {navigation.map(item => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end={item.path === '/'}
-                onClick={() => setMobileMenuOpen(false)}
-                style={({ isActive }) => ({
-                  ...styles.navLink,
-                  ...(isActive ? styles.navLinkActive : {})
-                })}
-              >
-                {item.label}
-              </NavLink>
-            ))}
+            {navigation.map(item => {
+              if (item.isSection) {
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    style={({ isActive }) => ({
+                      ...styles.navLink,
+                      ...(isActive ? styles.navLinkActive : {})
+                    })}
+                  >
+                    {item.label}
+                  </NavLink>
+                )
+              }
+              // group header
+              const groupLabel = item.label;
+              const groupItems = item.items || [];
+              return (
+                <div key={item.group} style={styles.groupContainer}>
+                  <div style={styles.groupHeader} onClick={() => {} }>
+                    {groupLabel}
+                  </div>
+                  <div style={styles.groupContent}>
+                    {groupItems.map(sub => (
+                      <NavLink
+                        key={sub.path}
+                        to={sub.path}
+                        end={sub.path === sub.path}
+                        onClick={() => setMobileMenuOpen(false)}
+                        style={({ isActive }) => ({
+                          ...styles.navLink,
+                          ...(isActive ? styles.navLinkActive : {})
+                        })}
+                      >
+                        {sub.label}
+                      </NavLink>
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
           </nav>
         </aside>
 
@@ -90,7 +141,22 @@ export function Layout() {
             border-right: 1px solid var(--border);
           }
           .homeerp-sidebar.open { display: block; }
+          .homeerp-sidebar .groupHeader { cursor: pointer; }
         }
+        .homeerp-sidebar .groupContainer { margin-bottom: 8px; }
+        .homeerp-sidebar .groupHeader {
+          padding: 6px 10px;
+          font-size: 0.75rem;
+          font-weight: 600;
+          color: var(--text-dim);
+          border-radius: 4px;
+          margin-bottom: 4px;
+          cursor: pointer;
+          background: var(--bg-elev);
+        }
+        .homeerp-sidebar .groupHeader:hover { background: var(--accent-bg); color: var(--accent); }
+        .homeerp-sidebar .groupContent { max-height: 200px; overflow-y: auto; }
+        .homeerp-sidebar .groupContent NavLink { padding: 6px 10px; font-size: 0.85rem; }
       `}</style>
     </div>
   );
