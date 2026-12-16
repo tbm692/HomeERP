@@ -4,6 +4,8 @@ import { api } from '../lib/api';
 import type { Product } from '../types/api';
 import { ProductFormModal } from '../components/ProductFormModal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { useI18n } from '../hooks/useI18n';
+import { usePreferences } from '../hooks/usePreferences';
 
 export function ProductsPage() {
   const [page, setPage] = useState(1);
@@ -13,11 +15,13 @@ export function ProductsPage() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<Product | null>(null);
   const queryClient = useQueryClient();
+  const { t } = useI18n();
+  const prefs = usePreferences();
 
   const { data, isLoading } = useQuery({
     queryKey: ['products', page, search, status],
     queryFn: () => api.get('/v1/catalog/products', {
-      params: { page, limit: 20, search: search || undefined, status: status !== 'all' ? status : undefined }
+      params: { page, limit: prefs.itemsPerPage, search: search || undefined, status: status !== 'all' ? status : undefined }
     }).then(r => r.data)
   });
 
@@ -45,20 +49,20 @@ export function ProductsPage() {
   return (
     <div>
       <div style={styles.header}>
-        <h1 style={styles.pageTitle}>Produkte</h1>
-        <button onClick={handleCreate} style={styles.addButton}>+ Neues Produkt</button>
+        <h1 style={styles.pageTitle}>{t('products.title')}</h1>
+        <button onClick={handleCreate} style={styles.addButton}>{t('products.new')}</button>
       </div>
 
       <div style={styles.filters}>
         <input
           type="text"
-          placeholder="Suchen..."
+          placeholder={t('common.search')}
           value={search}
           onChange={e => { setSearch(e.target.value); setPage(1); }}
           style={styles.searchInput}
         />
         <select value={status} onChange={e => { setStatus(e.target.value as any); setPage(1); }} style={styles.select}>
-          <option value="all">Alle Status</option>
+          <option value="all">{t('common.allStatuses')}</option>
           <option value="active">Aktiv</option>
           <option value="inactive">Inaktiv</option>
           <option value="archived">Archiviert</option>
@@ -66,21 +70,21 @@ export function ProductsPage() {
       </div>
 
       {isLoading ? (
-        <div style={styles.loading}>Lädt...</div>
+        <div style={styles.loading}>{t('common.loading')}</div>
       ) : (
         <>
           <div style={styles.tableContainer}>
             <table style={styles.table}>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>SKU</th>
-                  <th>Barcode</th>
-                  <th>Kategorie</th>
-                  <th>Einheit</th>
-                  <th>Status</th>
-                  <th>Min. Bestand</th>
-                  <th>Aktionen</th>
+                  <th>{t('products.name')}</th>
+                  <th>{t('products.sku')}</th>
+                  <th>{t('products.barcode')}</th>
+                  <th>{t('products.category')}</th>
+                  <th>{t('products.unit')}</th>
+                  <th>{t('products.status')}</th>
+                  <th>{t('products.minStock')}</th>
+                  <th>{t('products.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -94,8 +98,8 @@ export function ProductsPage() {
                     <td><span style={{ ...styles.statusBadge, backgroundColor: getStatusColor(product.status) }}>{product.status}</span></td>
                     <td>{product.minStockLevel}</td>
                     <td>
-                      <button onClick={() => handleEdit(product)} style={styles.actionButton}>Bearbeiten</button>
-                      <button onClick={() => handleDelete(product)} style={{ ...styles.actionButton, ...styles.deleteButton }}>Löschen</button>
+                      <button onClick={() => handleEdit(product)} style={styles.actionButton}>{t('products.edit')}</button>
+                      <button onClick={() => handleDelete(product)} style={{ ...styles.actionButton, ...styles.deleteButton }}>{t('products.delete')}</button>
                     </td>
                   </tr>
                 ))}
@@ -106,7 +110,7 @@ export function ProductsPage() {
           {data && data.pagination.totalPages > 1 && (
             <div style={styles.pagination}>
               <button onClick={() => setPage(p => p - 1)} disabled={page === 1} style={styles.pageButton}>‹</button>
-              <span style={styles.pageInfo}>Seite {page} von {data.pagination.totalPages}</span>
+              <span style={styles.pageInfo}>{t('common.page', { page, total: data.pagination.totalPages })}</span>
               <button onClick={() => setPage(p => p + 1)} disabled={page === data.pagination.totalPages} style={styles.pageButton}>{'›'}</button>
             </div>
           )}
@@ -124,7 +128,7 @@ export function ProductsPage() {
 
       {deleteConfirm && (
         <ConfirmDialog
-          title="Produkt löschen"
+          title={t('products.deleteTitle')}
           message={`Möchtest du "${deleteConfirm.name}" wirklich löschen?`}
           onConfirm={() => deleteMutation.mutate(deleteConfirm.id)}
           onCancel={() => setDeleteConfirm(null)}

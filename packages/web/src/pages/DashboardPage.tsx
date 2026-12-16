@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import { useI18n } from '../hooks/useI18n';
 import type { Product, Category } from '../types/api';
 
 export function DashboardPage() {
+  const { t } = useI18n();
   const { data: products } = useQuery({ queryKey: ['products'], queryFn: () => api.get('/v1/catalog/products?limit=5').then(r => r.data.data) });
   const { data: categories } = useQuery({ queryKey: ['categories'], queryFn: () => api.get('/v1/catalog/categories?limit=5').then(r => r.data.data) });
   const { data: units } = useQuery({ queryKey: ['units'], queryFn: () => api.get('/v1/catalog/units?limit=5').then(r => r.data.data) });
@@ -10,9 +12,9 @@ export function DashboardPage() {
 
   const stats = [
     { label: 'Produkte', value: products?.pagination?.total || 0, icon: '📦', color: 'var(--accent)' },
-    { label: 'Kategorien', value: categories?.pagination?.total || 0, icon: '🏷️', color: '#4caf50' },
-    { label: 'Einheiten', value: units?.pagination?.total || 0, icon: '📏', color: '#ff9800' },
-    { label: 'Geschäfte', value: stores?.pagination?.total || 0, icon: '🏪', color: '#9c27b0' }
+    { label: t('dashboard.categories'), value: categories?.pagination?.total || 0, icon: '🏷️', color: '#4caf50' },
+    { label: t('dashboard.units'), value: units?.pagination?.total || 0, icon: '📏', color: '#ff9800' },
+    { label: t('dashboard.stores'), value: stores?.pagination?.total || 0, icon: '🏪', color: '#9c27b0' }
   ];
 
   return (

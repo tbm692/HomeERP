@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { formatApiError } from '../lib/api';
+import { useI18n } from '../hooks/useI18n';
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
@@ -9,6 +10,7 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -32,14 +34,14 @@ export function LoginPage() {
   return (
     <div style={styles.container}>
       <div style={styles.card}>
-        <h1 style={styles.title}>HomeERP</h1>
-        <p style={styles.subtitle}>Anmelden</p>
+        <h1 style={styles.title}>{t('app.name')}</h1>
+        <p style={styles.subtitle}>{t('login.title')}</p>
         
         {error && <div style={styles.error}>{error}</div>}
         
         <form onSubmit={handleSubmit} style={styles.form}>
           <div style={styles.field}>
-            <label htmlFor="email" style={styles.label}>E-Mail</label>
+            <label htmlFor="email" style={styles.label}>{t('login.email')}</label>
             <input
               id="email"
               type="email"
@@ -53,7 +55,7 @@ export function LoginPage() {
           </div>
           
           <div style={styles.field}>
-            <label htmlFor="password" style={styles.label}>Passwort</label>
+            <label htmlFor="password" style={styles.label}>{t('login.password')}</label>
             <input
               id="password"
               type="password"
@@ -67,12 +69,12 @@ export function LoginPage() {
           </div>
           
           <button type="submit" style={styles.button} disabled={loading}>
-            {loading ? 'Anmelden...' : 'Anmelden'}
+            {loading ? t('login.submitting') : t('login.submit')}
           </button>
         </form>
 
         <p style={styles.hint}>
-          Standard: admin@example.com / admin123
+          {t('login.hint')}
         </p>
       </div>
     </div>

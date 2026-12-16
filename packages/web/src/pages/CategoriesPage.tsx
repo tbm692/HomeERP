@@ -4,8 +4,10 @@ import { api } from '../lib/api';
 import type { Category } from '../types/api';
 import { CategoryFormModal } from '../components/CategoryFormModal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { useI18n } from '../hooks/useI18n';
 
 export function CategoriesPage() {
+  const { t } = useI18n();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
@@ -55,7 +57,7 @@ export function CategoriesPage() {
       </div>
 
       {isLoading ? (
-        <div style={styles.loading}>Lädt...</div>
+        <div style={styles.loading}>{t('common.loading')}</div>
       ) : (
         <>
           <div style={styles.tableContainer}>
