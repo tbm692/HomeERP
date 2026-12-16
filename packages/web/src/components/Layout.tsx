@@ -203,7 +203,6 @@ export function Layout() {
       <style>{`
         @media (max-width: 768px) {
           .homeerp-sidebar {
-            display: none;
             position: fixed;
             top: 48px;
             left: 0;
@@ -211,6 +210,7 @@ export function Layout() {
             width: 220px;
             z-index: 99;
             border-right: 1px solid var(--border);
+            display: block;
           }
           .homeerp-sidebar.open { display: block; }
           .homeerp-sidebar .groupHeader { cursor: pointer; }
