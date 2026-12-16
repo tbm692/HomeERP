@@ -79,7 +79,7 @@ export function CategoriesPage() {
                     <td>{cat.slug}</td>
                     <td>{cat.parentId || '-'}</td>
                     <td>{cat.sortOrder}</td>
-                    <td><span style={{ ...styles.statusBadge, backgroundColor: cat.isActive ? '#e8f5e9' : '#fff3e0' }}>{cat.isActive ? 'Aktiv' : 'Inaktiv'}</span></td>
+                    <td><span style={{ ...styles.statusBadge, backgroundColor: cat.isActive ? 'var(--success-bg)' : 'var(--warning-bg)' }}>{cat.isActive ? 'Aktiv' : 'Inaktiv'}</span></td>
                     <td>
                       <button onClick={() => handleEdit(cat)} style={styles.actionButton}>Bearbeiten</button>
                       <button onClick={() => handleDelete(cat)} style={{ ...styles.actionButton, ...styles.deleteButton }}>Löschen</button>
@@ -125,18 +125,18 @@ export function CategoriesPage() {
 
 const styles: Record<string, React.CSSProperties> = {
   header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' },
-  pageTitle: { margin: 0, fontSize: '1.75rem', fontWeight: 600, color: '#333' },
-  addButton: { padding: '10px 20px', backgroundColor: '#1976d2', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 500, cursor: 'pointer' },
+  pageTitle: { margin: 0, fontSize: '1.75rem', fontWeight: 600, color: 'var(--text)' },
+  addButton: { padding: '10px 20px', backgroundColor: 'var(--accent)', color: 'var(--bg-elev)', border: 'none', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 500, cursor: 'pointer' },
   filters: { display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' },
-  searchInput: { flex: 1, minWidth: '200px', padding: '10px 16px', border: '1px solid #ddd', borderRadius: '8px', fontSize: '0.9rem' },
-  loading: { padding: '48px', textAlign: 'center', color: '#666' },
-  tableContainer: { backgroundColor: '#fff', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflow: 'auto' },
+  searchInput: { flex: 1, minWidth: '200px', padding: '10px 16px', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.9rem' },
+  loading: { padding: '48px', textAlign: 'center', color: 'var(--text-dim)' },
+  tableContainer: { backgroundColor: 'var(--bg-elev)', borderRadius: '12px', boxShadow: '0 1px 3px var(--shadow)', overflow: 'auto' },
   table: { width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' },
-  cellName: { fontWeight: 500, color: '#333' },
-  statusBadge: { padding: '4px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 500, color: '#333' },
-  actionButton: { padding: '6px 12px', border: '1px solid #ddd', borderRadius: '6px', backgroundColor: '#fff', color: '#333', cursor: 'pointer', fontSize: '0.8rem', marginRight: '8px' },
-  deleteButton: { borderColor: '#ef5350', color: '#ef5350' },
+  cellName: { fontWeight: 500, color: 'var(--text)' },
+  statusBadge: { padding: '4px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 500, color: 'var(--text)' },
+  actionButton: { padding: '6px 12px', border: '1px solid var(--border)', borderRadius: '6px', backgroundColor: 'var(--bg-elev)', color: 'var(--text)', cursor: 'pointer', fontSize: '0.8rem', marginRight: '8px' },
+  deleteButton: { borderColor: 'var(--danger)', color: 'var(--danger)' },
   pagination: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', marginTop: '24px' },
-  pageButton: { padding: '8px 16px', border: '1px solid #ddd', borderRadius: '6px', backgroundColor: '#fff', cursor: 'pointer' },
-  pageInfo: { color: '#666', fontSize: '0.9rem' }
+  pageButton: { padding: '8px 16px', border: '1px solid var(--border)', borderRadius: '6px', backgroundColor: 'var(--bg-elev)', cursor: 'pointer' },
+  pageInfo: { color: 'var(--text-dim)', fontSize: '0.9rem' }
 };

@@ -31,14 +31,14 @@ export function ConfirmDialog({ title, message, onConfirm, onCancel, loading, co
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  overlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', zIndex: 1000 },
-  modal: { backgroundColor: '#fff', borderRadius: '12px', width: '100%', maxWidth: '400px', boxShadow: '0 8px 32px rgba(0,0,0,0.2)', overflow: 'hidden' },
-  header: { padding: '20px 24px', borderBottom: '1px solid #eee' },
-  title: { margin: 0, fontSize: '1.1rem', fontWeight: 600, color: '#333' },
+  overlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', zIndex: 1000 },
+  modal: { backgroundColor: 'var(--bg-elev)', borderRadius: '12px', width: '100%', maxWidth: '400px', boxShadow: '0 8px 32px var(--shadow)', overflow: 'hidden' },
+  header: { padding: '20px 24px', borderBottom: '1px solid var(--border)' },
+  title: { margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--text)' },
   content: { padding: '24px' },
-  message: { margin: 0, color: '#333', lineHeight: 1.5 },
+  message: { margin: 0, color: 'var(--text)', lineHeight: 1.5 },
   actions: { display: 'flex', justifyContent: 'flex-end', gap: '12px', padding: '16px 24px', borderTop: '1px solid #eee' },
-  cancelButton: { padding: '10px 20px', border: '1px solid #ddd', borderRadius: '8px', backgroundColor: '#fff', color: '#333', cursor: 'pointer', fontSize: '0.9rem' },
-  confirmButton: { padding: '10px 20px', border: 'none', borderRadius: '8px', backgroundColor: '#1976d2', color: '#fff', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 500 },
-  dangerButton: { backgroundColor: '#ef5350' }
+  cancelButton: { padding: '10px 20px', border: '1px solid var(--border)', borderRadius: '8px', backgroundColor: 'var(--bg-elev)', color: 'var(--text)', cursor: 'pointer', fontSize: '0.9rem' },
+  confirmButton: { padding: '10px 20px', border: 'none', borderRadius: '8px', backgroundColor: 'var(--accent)', color: 'var(--bg-elev)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 500 },
+  dangerButton: { backgroundColor: 'var(--danger)' }
 };

@@ -1,9 +1,11 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../hooks/useTheme';
 import { useState } from 'react';
 
 export function Layout() {
   const { user, logout } = useAuth();
+  const { theme, toggle } = useTheme();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -32,7 +34,7 @@ export function Layout() {
             top: 64px;
             left: 0;
             right: 0;
-            background-color: #fff;
+            background-color: var(--bg-elev);
             padding: 16px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
           }
@@ -59,6 +61,14 @@ export function Layout() {
           </nav>
         </div>
         <div style={styles.headerRight}>
+          <button
+            onClick={toggle}
+            style={styles.themeButton}
+            aria-label="Farbschema wechseln"
+            title={theme === 'dark' ? 'Zum hellen Modus wechseln' : 'Zum dunklen Modus wechseln'}
+          >
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </button>
           <div style={styles.userMenu}>
             <span style={styles.userName}>{user?.name}</span>
             <button onClick={handleLogout} style={styles.logoutButton}>
@@ -88,7 +98,7 @@ const styles: Record<string, React.CSSProperties> = {
     minHeight: '100vh',
     display: 'flex',
     flexDirection: 'column',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: 'var(--bg)',
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
   },
   header: {
@@ -97,8 +107,8 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
     padding: '0 24px',
     height: '64px',
-    backgroundColor: '#fff',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+    backgroundColor: 'var(--bg-elev)',
+    boxShadow: '0 1px 3px var(--shadow)',
     position: 'sticky',
     top: 0,
     zIndex: 100
@@ -112,7 +122,7 @@ const styles: Record<string, React.CSSProperties> = {
     margin: 0,
     fontSize: '1.5rem',
     fontWeight: 600,
-    color: '#1976d2'
+    color: 'var(--accent)'
   },
   nav: {
     display: 'flex',
@@ -124,15 +134,15 @@ const styles: Record<string, React.CSSProperties> = {
     gap: '8px',
     padding: '8px 16px',
     borderRadius: '8px',
-    color: '#666',
+    color: 'var(--text-dim)',
     textDecoration: 'none',
     fontSize: '0.9rem',
     fontWeight: 500,
     transition: 'all 0.2s'
   },
   navLinkActive: {
-    backgroundColor: '#e3f2fd',
-    color: '#1976d2'
+    backgroundColor: 'var(--accent-bg)',
+    color: 'var(--accent)'
   },
   headerRight: {
     display: 'flex',
@@ -146,14 +156,23 @@ const styles: Record<string, React.CSSProperties> = {
   },
   userName: {
     fontSize: '0.9rem',
-    color: '#333'
+    color: 'var(--text)'
+  },
+  themeButton: {
+    padding: '6px 10px',
+    background: 'none',
+    border: '1px solid var(--border)',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    fontSize: '1rem',
+    lineHeight: 1
   },
   logoutButton: {
     padding: '6px 12px',
-    border: '1px solid #ddd',
+    border: '1px solid var(--border)',
     borderRadius: '6px',
-    backgroundColor: '#fff',
-    color: '#666',
+    backgroundColor: 'var(--bg-elev)',
+    color: 'var(--text-dim)',
     cursor: 'pointer',
     fontSize: '0.85rem',
     transition: 'all 0.2s'
