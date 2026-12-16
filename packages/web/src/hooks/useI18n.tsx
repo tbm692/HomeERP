@@ -1,14 +1,12 @@
 import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import en from '../i18n/en.json';
-import de from '../i18n/de.json';
 
 type Messages = Record<string, unknown>;
 type LocaleDef = { code: string; name: string; messages: Messages };
 
 // Built-in locales — English is the primary/default language.
 const BUILTIN: Record<string, LocaleDef> = {
-  en: { code: 'en', name: 'English', messages: en as Messages },
-  de: { code: 'de', name: 'Deutsch (dummy)', messages: de as Messages }
+  en: { code: 'en', name: 'English', messages: en as Messages }
 };
 
 const STORAGE_KEY = 'homeerp-locale';
