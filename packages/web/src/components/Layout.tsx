@@ -10,6 +10,8 @@ export function Layout() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Which groups are expanded (collapsed by default)
+  const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
 
   const handleLogout = async () => {
     await logout();
@@ -92,16 +94,23 @@ export function Layout() {
                   </NavLink>
                 )
               }
-              // group header
+              // group header + items
               const groupLabel = item.label;
               const groupItems = item.items || [];
+              const isExpanded = expandedGroups.includes(item.group || '');
               return (
                 <div key={item.group} style={styles.groupContainer}>
-                  <div style={styles.groupHeader} onClick={() => {} }>
+                  <div
+                    style={styles.groupHeader}
+                    onClick={() => setExpandedGroups(prev => {
+                      if (prev.includes(item.group || '')) return prev.filter(g => g !== item.group || '');
+                      return [...prev, item.group || ''];
+                    })}
+                  >
                     {groupLabel}
                   </div>
                   <div style={styles.groupContent}>
-                    {groupItems.map(sub => (
+                    {isExpanded && groupItems.map(sub => (
                       <NavLink
                         key={sub.path}
                         to={sub.path}
@@ -153,9 +162,18 @@ export function Layout() {
           margin-bottom: 4px;
           cursor: pointer;
           background: var(--bg-elev);
+          user-select: none;
         }
         .homeerp-sidebar .groupHeader:hover { background: var(--accent-bg); color: var(--accent); }
-        .homeerp-sidebar .groupContent { max-height: 200px; overflow-y: auto; }
+        .homeerp-sidebar .groupContent {
+          max-height: 0;
+          overflow: hidden;
+          transition: max-height 0.2s ease-out;
+        }
+        .homeerp-sidebar .groupContent.expanded {
+          max-height: 200px;
+          overflow-y: auto;
+        }
         .homeerp-sidebar .groupContent NavLink { padding: 6px 10px; font-size: 0.85rem; }
       `}</style>
     </div>
