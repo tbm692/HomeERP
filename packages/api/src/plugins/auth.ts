@@ -72,15 +72,18 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
         .innerJoin(schema.roles, eq(schema.userRoles.roleId, schema.roles.id))
         .where(eq(schema.userRoles.userId, user.id));
       
-      const scopes = roles.flatMap(r => r.permissions);
+      const scopes: string[] = roles.flatMap((r: { permissions: unknown }) => 
+        Array.isArray(r.permissions) ? (r.permissions as string[]) : []
+      );
       
-      return {
+      const authUser: AuthUser = {
         id: user.id,
         email: user.email,
         name: user.name,
         isAdmin: user.isAdmin,
         scopes: [...new Set(scopes)]
       };
+      return authUser;
     } catch {
       return null;
     }
