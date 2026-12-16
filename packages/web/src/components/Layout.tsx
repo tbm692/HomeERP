@@ -18,31 +18,31 @@ export function Layout() {
     navigate('/login');
   };
 
-  // Reddit-style: text-only, no icons/emojis — functional groups
+  // Professional sidebar with small icons + collapsible groups
   const navigation = [
     // @ts-ignore
-    { group: 'wms', label: t('nav.wms'), items: [
+    { group: 'wms', label: t('nav.wms'), icon: 'M8 12h.01M12 12h.01M16 12h.01M2 4h20v2H2V4zm0 8h20v2H2V12zm0 8h20v2H2v-2zm-5-18l3.07 7H5.93L2 10zM8 20h8l2-7H7L8 3z', items: [
       { path: '/stock', label: t('nav.stock') },
       { path: '/stock-movements', label: t('nav.stockMovements') },
       { path: '/low-stock', label: t('nav.lowStock') }
     ]},
     // @ts-ignore
-    { group: 'statistics', label: t('nav.statistics'), items: [
+    { group: 'statistics', label: t('nav.statistics'), icon: 'M12 3v2m0 8v2m0 8v2m-6-6h12a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z', items: [
       { path: '/stats/overview', label: t('nav.statOverview') },
       { path: '/stats/predictions', label: t('nav.statPredictions') }
     ]},
     // @ts-ignore
-    { group: 'purchasing', label: t('nav.purchasing'), items: [
+    { group: 'purchasing', label: t('nav.purchasing'), icon: 'M13.875 11h2.25m0 4h-2.25M8.85 6l2.85 6M2.15 6l-2.85 6M8.85 18l2.85-6M2.15 18l-2.85-6', items: [
       { path: '/purchases', label: t('nav.purchases') },
       { path: '/orders', label: t('nav.orders') }
     ]},
     // @ts-ignore
-    { group: 'smart-home', label: t('nav.smartHome'), items: [
+    { group: 'smart-home', label: t('nav.smartHome'), icon: 'M9.172 5.172a4 4 0 0 1 5.656 0L12 6.293l7 7a2 2 0 0 1-2.828 2.828L12 9.293l-5 5a2 2 0 0 1-2.828-2.828L4.707 15H3v-2h1.707z', items: [
       { path: '/mqtt', label: t('nav.mqtt') },
       { path: '/devices', label: t('nav.devices') }
     ]},
     // @ts-ignore
-    { group: 'catalog', label: t('nav.catalog'), items: [
+    { group: 'catalog', label: t('nav.catalog'), icon: 'M12 3vM7.5 3 15 3v6.586m0 0A5.97 5.97 0 0 1 12 22a5.97 5.97 0 0 1-3.136-1.837M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', items: [
       { path: '/products', label: t('nav.products') },
       { path: '/categories', label: t('nav.categories') },
       { path: '/units', label: t('nav.units') }
@@ -62,7 +62,7 @@ export function Layout() {
             aria-expanded={mobileMenuOpen}
             aria-label={t('nav.toggleMenu')}
           >
-            ☰
+            <span>{t('nav.menu')}</span>
           </button>
           <span style={styles.logo}>{t('app.name')}</span>
         </div>
@@ -76,7 +76,7 @@ export function Layout() {
       </header>
 
       <div style={styles.body}>
-        {/* Left sidebar, Reddit-style */}
+        {/* Left sidebar, professional Reddit-style */}
         <aside className={`homeerp-sidebar ${mobileMenuOpen ? 'open' : ''}`} style={styles.sidebar}>
           <nav style={styles.nav} aria-label={t('nav.toggleMenu')}>
             {navigation.map(item => {
@@ -96,6 +96,7 @@ export function Layout() {
               }
               // group header + items
               const groupLabel = item.label;
+              const groupIcon = item.icon || '';
               const groupItems = item.items || [];
               const isExpanded = expandedGroups.includes(item.group || '');
               return (
@@ -107,6 +108,18 @@ export function Layout() {
                       return [...prev, item.group || ''];
                     })}
                   >
+                    {groupIcon ? (
+                      <svg
+                        width={16}
+                        height={16}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        style={{ marginRight: '6px', flexShrink: 0 }}
+                      >
+                        <path d={groupIcon} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    ) : null}
                     {groupLabel}
                   </div>
                   <div style={styles.groupContent}>
@@ -154,27 +167,64 @@ export function Layout() {
         }
         .homeerp-sidebar .groupContainer { margin-bottom: 8px; }
         .homeerp-sidebar .groupHeader {
-          padding: 6px 10px;
-          font-size: 0.75rem;
+          padding: 8px 10px;
+          font-size: 0.8rem;
           font-weight: 600;
           color: var(--text-dim);
-          border-radius: 4px;
-          margin-bottom: 4px;
+          border-radius: 6px;
+          margin-bottom: 2px;
           cursor: pointer;
           background: var(--bg-elev);
+          display: flex;
+          align-items: center;
+          gap: 6px;
           user-select: none;
+          transition: background 0.15s, color 0.15s;
         }
-        .homeerp-sidebar .groupHeader:hover { background: var(--accent-bg); color: var(--accent); }
+        .homeerp-sidebar .groupHeader:hover {
+          background: var(--accent-bg);
+          color: var(--accent);
+        }
+        .homeerp-sidebar .groupHeader svg {
+          color: var(--text-dim);
+          flexShrink: 0;
+        }
+        .homeerp-sidebar .groupHeader:hover svg {
+          color: var(--accent);
+        }
         .homeerp-sidebar .groupContent {
           max-height: 0;
           overflow: hidden;
-          transition: max-height 0.2s ease-out;
+          transition: max-height 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                     padding 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .homeerp-sidebar .groupContent.expanded {
-          max-height: 200px;
-          overflow-y: auto;
+          max-height: 250px;
+          padding-top: 8px;
+          padding-bottom: 8px;
         }
-        .homeerp-sidebar .groupContent NavLink { padding: 6px 10px; font-size: 0.85rem; }
+        .homeerp-sidebar .groupContent NavLink {
+          padding: 6px 10px;
+          font-size: 0.82rem;
+          border-radius: 4px;
+          color: var(--text);
+          text-decoration: none;
+          display: block;
+          transition: background 0.12s, color 0.12s;
+        }
+        .homeerp-sidebar .groupContent NavLink:hover {
+          background: var(--bg-elev);
+          color: var(--accent);
+        }
+        .homeerp-sidebar .groupContent NavLink.active {
+          background: var(--accent-bg);
+          color: var(--accent);
+          fontWeight: 550;
+        }
+        .homeerp-sidebar .groupContent NavLink:focus-visible {
+          outline: 1px solid var(--accent);
+          outline-offset: 2px;
+        }
       `}</style>
     </div>
   );
@@ -204,13 +254,15 @@ const styles: Record<string, React.CSSProperties> = {
   topbarLeft: { display: 'flex', alignItems: 'center', gap: '12px' },
   topbarRight: { display: 'flex', alignItems: 'center', gap: '12px' },
   menuButton: {
-    display: 'none',
+    display: 'flex',
     background: 'none',
     border: 'none',
     color: 'var(--text)',
-    fontSize: '1.1rem',
+    fontSize: '1rem',
     cursor: 'pointer',
-    padding: '4px 8px'
+    padding: '4px 8px',
+    alignItems: 'center',
+    gap: '4px'
   },
   logo: { fontSize: '1.1rem', fontWeight: 700, color: 'var(--text)', letterSpacing: '-0.02em' },
   iconButton: {
@@ -240,21 +292,22 @@ const styles: Record<string, React.CSSProperties> = {
   sidebar: {
     width: '220px',
     flexShrink: 0,
-    padding: '16px 8px',
+    padding: '14px 6px',
     position: 'sticky',
     top: '48px',
     alignSelf: 'flex-start',
     height: 'calc(100vh - 48px)',
-    backgroundColor: 'var(--bg)'
+    backgroundColor: 'var(--bg)',
+    fontSize: '0.78rem'
   },
-  nav: { display: 'flex', flexDirection: 'column', gap: '2px' },
+  nav: { display: 'flex', flexDirection: 'column', gap: '1px' },
   navLink: {
     display: 'block',
-    padding: '8px 12px',
+    padding: '6px 10px',
     borderRadius: '6px',
     color: 'var(--text-dim)',
     textDecoration: 'none',
-    fontSize: '0.9rem',
+    fontSize: '0.88rem',
     fontWeight: 500
   },
   navLinkActive: {
