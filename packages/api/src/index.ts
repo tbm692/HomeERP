@@ -1,0 +1,115 @@
+import fastify from 'fastify';
+import { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
+import { serializerCompiler, validatorCompiler, jsonSchemaTransform } from 'fastify-type-provider-zod';
+import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
+import cookie from '@fastify/cookie';
+import jwt from '@fastify/jwt';
+import swagger from '@fastify/swagger';
+import swaggerUI from '@fastify/swagger-ui';
+import sensible from '@fastify/sensible';
+import { env } from './config/env';
+import { registerModules } from './modules';
+import { authPlugin } from './plugins/auth';
+import { auditPlugin } from './plugins/audit';
+import { errorHandler } from './plugins/error-handler';
+import { healthRoutes } from './routes/health';
+
+async function buildApp() {
+  const app = fastify({
+    logger: {
+      level: env.LOG_LEVEL,
+      transport: env.NODE_ENV === 'development' ? {
+        target: 'pino-pretty',
+        options: { colorize: true, translateTime: 'HH:MM:ss Z' }
+      } : undefined
+    },
+    ajv: {
+      customOptions: { strict: false }
+    }
+  }).withTypeProvider<TypeBoxTypeProvider>();
+
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+
+  await app.register(sensible);
+  await app.register(helmet, {
+    contentSecurityPolicy: false
+  });
+  await app.register(cors, {
+    origin: env.CORS_ORIGIN.split(','),
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']
+  });
+  await app.register(rateLimit, {
+    max: env.RATE_LIMIT_MAX,
+    timeWindow: env.RATE_LIMIT_WINDOW,
+    allowList: ['127.0.0.1', '::1']
+  });
+  await app.register(cookie, {
+    secret: env.COOKIE_SECRET,
+    parseOptions: {
+      httpOnly: true,
+      secure: env.NODE_ENV === 'production',
+      sameSite: 'lax'
+    }
+  });
+  await app.register(jwt, {
+    secret: env.JWT_SECRET,
+    sign: { expiresIn: env.JWT_EXPIRES_IN },
+    cookie: { cookieName: 'auth_token', signed: false }
+  });
+
+  await app.register(swagger, {
+    openapi: {
+      info: {
+        title: 'HomeERP API',
+        description: 'Personal Home-ERP API for Tobias Brandstetter',
+        version: '1.0.0'
+      },
+      servers: [{ url: env.API_BASE_URL, description: 'Current server' }],
+      components: {
+        securitySchemes: {
+          cookieAuth: { type: 'apiKey', in: 'cookie', name: 'auth_token' },
+          apiKeyAuth: { type: 'apiKey', in: 'header', name: 'X-API-Key' }
+        }
+      },
+      security: [{ cookieAuth: [], apiKeyAuth: [] }]
+    },
+    transform: jsonSchemaTransform
+  });
+  await app.register(swaggerUI, {
+    routePrefix: '/docs',
+    uiConfig: { docExpansion: 'list', deepLinking: true }
+  });
+
+  await app.register(authPlugin);
+  await app.register(auditPlugin);
+
+  await app.register(healthRoutes, { prefix: '/v1' });
+  await registerModules(app);
+
+  app.setErrorHandler(errorHandler);
+
+  return app;
+}
+
+async function start() {
+  const app = await buildApp();
+  
+  try {
+    await app.listen({ port: env.PORT, host: env.HOST });
+    console.log(`🚀 Server running at http://${env.HOST}:${env.PORT}`);
+    console.log(`📚 API docs at http://${env.HOST}:${env.PORT}/docs`);
+  } catch (err) {
+    app.log.error(err);
+    process.exit(1);
+  }
+}
+
+if (require.main === module) {
+  start();
+}
+
+export { buildApp };

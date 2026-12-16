@@ -1,0 +1,68 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+pnpm-debug.log*
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Docker
+docker-compose.override.yml
+
+# Database
+*.sqlite
+*.db
+migrations/*.sql
+
+# Temporary
+tmp/
+temp/
+*.tmp
+
+# Generated
+openapi.yaml
+openapi.json
+
+# TypeScript cache
+*.tsbuildinfo
+
+# pnpm
+.pnpm-debug.log
+pnpm-lock.yaml (keep this one!)
+
+# Turbo
+.turbo/
+
+# Vercel/Netlify
+.vercel
+.netlify
+
+# Misc
+*.pem
+.env.production
