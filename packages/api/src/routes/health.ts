@@ -58,7 +58,7 @@ export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
     }
 
     const isReady = dbStatus === 'up';
-    const status = isReady ? 'ready' : 'not ready' as const;
+    const status: 'ready' | 'not ready' = isReady ? 'ready' : 'not ready';
 
     if (!isReady) {
       reply.code(503);

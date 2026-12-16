@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
-import type { Product, Category, Unit, Store } from '../types/api';
+import type { Product, Category } from '../types/api';
 
 export function DashboardPage() {
   const { data: products } = useQuery({ queryKey: ['products'], queryFn: () => api.get('/v1/catalog/products?limit=5').then(r => r.data.data) });

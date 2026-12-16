@@ -1,4 +1,5 @@
 import { FastifyInstance } from 'fastify';
+import type { Env } from './config/env.js';
 
 export interface Module {
   name: string;
@@ -7,7 +8,7 @@ export interface Module {
 }
 
 export interface ModuleContext {
-  env: ReturnType<typeof import('../config/env').env>;
+  env: Env;
 }
 
 const modules: Module[] = [];
@@ -17,9 +18,8 @@ export function registerModule(module: Module) {
 }
 
 export async function registerModules(app: FastifyInstance) {
-  const ctx: ModuleContext = {
-    env: (await import('../config/env')).env
-  };
+  const mod = await import('./config/env.js');
+  const ctx: ModuleContext = { env: mod.env };
 
   for (const module of modules) {
     app.log.info({ module: module.name }, 'Registering module');

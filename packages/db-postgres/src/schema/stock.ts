@@ -2,10 +2,10 @@ import { pgTable, uuid, varchar, text, timestamp, boolean, numeric, integer, ind
 import { sql } from 'drizzle-orm';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { users } from './users';
-import { products } from './products';
-import { locations } from './locations';
-import { units } from './units';
+import { users } from './users.js';
+import { products } from './products.js';
+import { locations } from './locations.js';
+import { units } from './units.js';
 
 export const stockStatusEnum = pgEnum('stock_status', ['available', 'reserved', 'damaged', 'expired', 'quarantine']);
 
@@ -24,7 +24,7 @@ export const stock = pgTable(
     serialNumber: varchar('serial_number', { length: 100 }),
     quantity: numeric('quantity', { precision: 15, scale: 3 }).notNull().default('0'),
     reservedQuantity: numeric('reserved_quantity', { precision: 15, scale: 3 }).default('0'),
-    availableQuantity: numeric('available_quantity', { precision: 15, scale: 3 }).generatedAlwaysAs(sql`(quantity - reserved_quantity)`),
+    availableQuantity: numeric('available_quantity', { precision: 15, scale: 3 }).default('0'),
     status: stockStatusEnum('status').default('available').notNull(),
     expiryDate: timestamp('expiry_date', { withTimezone: true }),
     manufactureDate: timestamp('manufacture_date', { withTimezone: true }),
@@ -49,9 +49,10 @@ export const stock = pgTable(
 export const insertStockSchema = createInsertSchema(stock, {
   quantity: z.string().regex(/^\d+(\.\d{1,3})?$/).default('0'),
   reservedQuantity: z.string().regex(/^\d+(\.\d{1,3})?$/).default('0'),
+  availableQuantity: z.string().regex(/^\d+(\.\d{1,3})?$/).default('0'),
   status: z.enum(['available', 'reserved', 'damaged', 'expired', 'quarantine']).default('available'),
   purchasePrice: z.string().regex(/^\d+(\.\d{1,2})?$/).optional(),
-}).omit({ id: true, createdAt: true, updatedAt: true, availableQuantity: true });
+}).omit({ id: true, createdAt: true, updatedAt: true });
 
 export const selectStockSchema = createSelectSchema(stock);
 

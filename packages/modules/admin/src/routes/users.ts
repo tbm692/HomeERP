@@ -1,8 +1,8 @@
+import '@homeerp/api';
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { db, schema } from '@homeerp/db-postgres';
-import { eq, desc, and, ilike, or, count } from 'drizzle-orm';
-import { randomBytes } from 'crypto';
+import { db, schema, eq, desc, and, ilike, or, count } from '@homeerp/db-postgres';
+import bcrypt from 'bcryptjs';
 
 const userParamsSchema = z.object({
   id: z.string().uuid()
@@ -64,7 +64,15 @@ const usersListResponseSchema = z.object({
   })
 });
 
-const bcrypt = await import('bcryptjs');
+function toUserResponse(user: any) {
+  return {
+    ...user,
+    passwordHash: undefined,
+    createdAt: user.createdAt?.toISOString?.() ?? user.createdAt,
+    updatedAt: user.updatedAt?.toISOString?.() ?? user.updatedAt,
+    lastLoginAt: user.lastLoginAt?.toISOString?.() ?? user.lastLoginAt,
+  };
+}
 
 export const userRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get('/users', {
@@ -105,7 +113,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
     const total = totalResult[0]?.count || 0;
 
     return {
-      data: data.map(u => ({ ...u, passwordHash: undefined })),
+      data: data.map(toUserResponse),
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
     };
   });
@@ -122,7 +130,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
   }, async (request, reply) => {
     const [user] = await db.select().from(schema.users).where(eq(schema.users.id, request.params.id)).limit(1);
     if (!user) return reply.code(404).send({ error: 'Not Found', message: 'User not found' });
-    return { ...user, passwordHash: undefined };
+    return toUserResponse(user);
   });
 
   app.post('/users', {
@@ -150,7 +158,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
       isAdmin: request.body.isAdmin
     }).returning();
 
-    return reply.code(201).send({ ...user, passwordHash: undefined });
+    return reply.code(201).send(toUserResponse(user));
   });
 
   app.patch('/users/:id', {
@@ -169,7 +177,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
 
     const updateData: any = { ...request.body, updatedAt: new Date() };
     const [updated] = await db.update(schema.users).set(updateData).where(eq(schema.users.id, request.params.id)).returning();
-    return { ...updated, passwordHash: undefined };
+    return toUserResponse(updated);
   });
 
   app.post('/users/:id/change-password', {
@@ -207,7 +215,7 @@ export const userRoutes: FastifyPluginAsyncZod = async (app) => {
   }, async (request, reply) => {
     const [user] = await db.select().from(schema.users).where(eq(schema.users.id, request.params.id)).limit(1);
     if (!user) return reply.code(404).send({ error: 'Not Found', message: 'User not found' });
-    if (user.id === request.user?.id) return reply.code(400).send({ error: 'Validation Error', message: 'Cannot delete yourself' });
+    if (user.id === request.authUser?.id) return reply.code(400).send({ error: 'Validation Error', message: 'Cannot delete yourself' });
 
     await db.delete(schema.users).where(eq(schema.users.id, request.params.id));
     return reply.code(204).send();

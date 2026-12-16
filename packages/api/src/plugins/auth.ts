@@ -1,30 +1,33 @@
 import { FastifyPluginAsync } from 'fastify';
 import { createHash } from 'crypto';
 import { db, schema } from '@homeerp/db-postgres';
-import { eq, and } from 'drizzle-orm';
-import { ZodTypeProvider } from 'fastify-type-provider-zod';
+import { eq, and } from '@homeerp/db-postgres';
+
+interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  isAdmin: boolean;
+  scopes: string[];
+}
+
+interface AuthApiKey {
+  id: string;
+  name: string;
+  scopes: string[];
+  userId: string;
+}
 
 declare module 'fastify' {
   interface FastifyRequest {
-    user?: {
-      id: string;
-      email: string;
-      name: string;
-      isAdmin: boolean;
-      scopes: string[];
-    };
-    apiKey?: {
-      id: string;
-      name: string;
-      scopes: string[];
-      userId: string;
-    };
+    authUser?: AuthUser;
+    authApiKey?: AuthApiKey;
   }
 }
 
 export const authPlugin: FastifyPluginAsync = async (app) => {
-  app.decorateRequest('user', null);
-  app.decorateRequest('apiKey', null);
+  app.decorateRequest('authUser', null);
+  app.decorateRequest('authApiKey', null);
 
   const verifyApiKey = async (key: string) => {
     const keyHash = createHash('sha256').update(key).digest('hex');
@@ -89,7 +92,7 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
           .set({ lastUsedAt: new Date() })
           .where(eq(schema.apiKeys.id, keyData.id));
         
-        request.apiKey = {
+        request.authApiKey = {
           id: keyData.id,
           name: keyData.name,
           scopes: keyData.scopes,
@@ -103,7 +106,7 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
     if (token) {
       const user = await verifyJwtToken(token);
       if (user) {
-        request.user = user;
+        request.authUser = user;
         return;
       }
     }
@@ -118,8 +121,8 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
 
   app.decorate('requireScope', (scope: string) => {
     return async (request: any, reply: any) => {
-      const scopes = request.user?.scopes || request.apiKey?.scopes || [];
-      if (!scopes.includes(scope) && !scopes.includes('*') && !request.user?.isAdmin) {
+      const scopes = request.authUser?.scopes || request.authApiKey?.scopes || [];
+      if (!scopes.includes(scope) && !scopes.includes('*') && !request.authUser?.isAdmin) {
         return reply.code(403).send({ 
           error: 'Forbidden', 
           message: `Required scope: ${scope}` 
@@ -130,7 +133,7 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
 
   app.decorate('requireAdmin', () => {
     return async (request: any, reply: any) => {
-      if (!request.user?.isAdmin) {
+      if (!request.authUser?.isAdmin) {
         return reply.code(403).send({ 
           error: 'Forbidden', 
           message: 'Admin access required' 

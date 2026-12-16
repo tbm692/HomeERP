@@ -1,3 +1,33 @@
+// Global Fastify type extensions
+import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    requireScope: (scope: string) => (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+    requireAdmin: () => (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+  }
+
+  interface FastifyRequest {
+    authUser?: {
+      id: string;
+      email: string;
+      name: string;
+      isAdmin: boolean;
+      scopes: string[];
+    };
+    authApiKey?: {
+      id: string;
+      name: string;
+      scopes: string[];
+      userId: string;
+    };
+    auditContext?: {
+      requestId: string;
+      startTime: number;
+    };
+  }
+}
+
 import fastify from 'fastify';
 import { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { serializerCompiler, validatorCompiler, jsonSchemaTransform } from 'fastify-type-provider-zod';
@@ -113,3 +143,7 @@ if (require.main === module) {
 }
 
 export { buildApp };
+export { Module, ModuleContext, registerModule, registerModules } from './modules';
+export { authPlugin } from './plugins/auth';
+export { auditPlugin } from './plugins/audit';
+export { errorHandler } from './plugins/error-handler';

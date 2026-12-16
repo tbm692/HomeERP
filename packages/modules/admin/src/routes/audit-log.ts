@@ -1,7 +1,7 @@
+import '@homeerp/api';
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { db, schema } from '@homeerp/db-postgres';
-import { eq, desc, and, ilike, count, or } from 'drizzle-orm';
+import { db, schema, eq, desc, and, ilike, count, or } from '@homeerp/db-postgres';
 
 const auditLogQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
@@ -45,6 +45,13 @@ const auditLogsListResponseSchema = z.object({
   pagination: z.object({ page: z.number(), limit: z.number(), total: z.number(), totalPages: z.number() })
 });
 
+function toAuditLogResponse(log: any) {
+  return {
+    ...log,
+    createdAt: log.createdAt?.toISOString?.() ?? log.createdAt,
+  };
+}
+
 export const auditLogRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get('/audit-log', {
     schema: {
@@ -78,7 +85,7 @@ export const auditLogRoutes: FastifyPluginAsyncZod = async (app) => {
     ]);
 
     const total = totalResult[0]?.count || 0;
-    return { data, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+    return { data: data.map(toAuditLogResponse), pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
   });
 
   app.get('/audit-log/stats', {

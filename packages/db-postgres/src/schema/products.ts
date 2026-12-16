@@ -1,9 +1,9 @@
 import { pgTable, uuid, varchar, text, timestamp, boolean, numeric, integer, index, uniqueIndex, pgEnum, jsonb } from 'drizzle-orm/pg-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { users } from './users';
-import { categories } from './categories';
-import { units } from './units';
+import { users } from './users.js';
+import { categories } from './categories.js';
+import { units } from './units.js';
 
 export const productStatusEnum = pgEnum('product_status', ['active', 'inactive', 'archived']);
 

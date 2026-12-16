@@ -1,11 +1,11 @@
 import { pgTable, uuid, varchar, text, timestamp, boolean, numeric, integer, index, uniqueIndex, pgEnum, jsonb } from 'drizzle-orm/pg-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { users } from './users';
-import { products } from './products';
-import { locations } from './locations';
-import { receipts } from './receipts';
-import { receiptItems } from './receipt-items';
+import { users } from './users.js';
+import { products } from './products.js';
+import { locations } from './locations.js';
+import { receipts } from './receipts.js';
+import { receiptItems } from './receipt-items.js';
 
 export const movementTypeEnum = pgEnum('movement_type', [
   'receipt',

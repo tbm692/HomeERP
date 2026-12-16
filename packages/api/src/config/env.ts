@@ -24,4 +24,5 @@ const envSchema = z.object({
   MQTT_PASSWORD: z.string().optional(),
 });
 
+export type Env = z.infer<typeof envSchema>;
 export const env = envSchema.parse(process.env);

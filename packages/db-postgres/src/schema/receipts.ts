@@ -1,8 +1,8 @@
 import { pgTable, uuid, varchar, text, timestamp, boolean, numeric, integer, index, uniqueIndex, pgEnum, jsonb } from 'drizzle-orm/pg-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { users } from './users';
-import { stores } from './stores';
+import { users } from './users.js';
+import { stores } from './stores.js';
 
 export const receiptStatusEnum = pgEnum('receipt_status', ['draft', 'completed', 'cancelled', 'returned']);
 export const paymentMethodEnum = pgEnum('payment_method', ['cash', 'card', 'mobile', 'voucher', 'other']);

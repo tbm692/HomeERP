@@ -1,9 +1,9 @@
 import { pgTable, uuid, varchar, text, timestamp, boolean, integer, index, pgEnum, numeric, jsonb } from 'drizzle-orm/pg-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { users } from './users';
-import { products } from './products';
-import { locations } from './locations';
+import { users } from './users.js';
+import { products } from './products.js';
+import { locations } from './locations.js';
 
 export const alertTypeEnum = pgEnum('alert_type', [
   'low_stock',

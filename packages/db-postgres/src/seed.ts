@@ -1,6 +1,5 @@
-import { db, sql } from './index';
-import * as schema from './schema';
-import { eq } from 'drizzle-orm';
+import { db, pg, eq } from './index.js';
+import * as schema from './schema/index.js';
 import { randomBytes, createHash } from 'crypto';
 
 async function hashPassword(password: string): Promise<string> {
@@ -161,7 +160,7 @@ async function seed() {
     console.error('Seeding failed:', error);
     throw error;
   } finally {
-    await sql.end();
+    await pg.end();
   }
 }
 

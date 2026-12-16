@@ -84,7 +84,7 @@ export function ProductsPage() {
                 </tr>
               </thead>
               <tbody>
-                {data?.data?.map(product => (
+                {data?.data?.map((product: Product) => (
                   <tr key={product.id}>
                     <td style={styles.cellName}>{product.name}</td>
                     <td>{product.sku || '-'}</td>
@@ -107,7 +107,7 @@ export function ProductsPage() {
             <div style={styles.pagination}>
               <button onClick={() => setPage(p => p - 1)} disabled={page === 1} style={styles.pageButton}>‹</button>
               <span style={styles.pageInfo}>Seite {page} von {data.pagination.totalPages}</span>
-              <button onClick={() => setPage(p => p + 1)} disabled={page === data.pagination.totalPages} style={styles.pageButton}›</button>
+              <button onClick={() => setPage(p => p + 1)} disabled={page === data.pagination.totalPages} style={styles.pageButton}>{'›'}</button>
             </div>
           )}
         </>

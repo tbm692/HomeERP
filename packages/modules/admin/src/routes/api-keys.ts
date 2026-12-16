@@ -1,7 +1,7 @@
+import '@homeerp/api';
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { db, schema } from '@homeerp/db-postgres';
-import { eq, desc, and, count } from 'drizzle-orm';
+import { db, schema, eq, desc, and, count } from '@homeerp/db-postgres';
 import { randomBytes, createHash } from 'crypto';
 
 const apiKeyParamsSchema = z.object({
@@ -53,6 +53,17 @@ const apiKeysListResponseSchema = z.object({
   pagination: z.object({ page: z.number(), limit: z.number(), total: z.number(), totalPages: z.number() })
 });
 
+function toApiKeyResponse(key: any) {
+  return {
+    ...key,
+    keyHash: undefined,
+    createdAt: key.createdAt?.toISOString?.() ?? key.createdAt,
+    updatedAt: key.updatedAt?.toISOString?.() ?? key.updatedAt,
+    lastUsedAt: key.lastUsedAt?.toISOString?.() ?? key.lastUsedAt,
+    expiresAt: key.expiresAt?.toISOString?.() ?? key.expiresAt,
+  };
+}
+
 export const apiKeyRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get('/api-keys', {
     schema: {
@@ -74,12 +85,12 @@ export const apiKeyRoutes: FastifyPluginAsyncZod = async (app) => {
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
     const [data, totalResult] = await Promise.all([
-      db.select({ ...schema.apiKeys, keyHash: undefined }).from(schema.apiKeys).where(whereClause).orderBy(sortOrder === 'asc' ? schema.apiKeys[sortBy] : desc(schema.apiKeys[sortBy])).limit(limit).offset(offset),
+      db.select().from(schema.apiKeys).where(whereClause).orderBy(sortOrder === 'asc' ? schema.apiKeys[sortBy] : desc(schema.apiKeys[sortBy])).limit(limit).offset(offset),
       db.select({ count: count() }).from(schema.apiKeys).where(whereClause)
     ]);
 
     const total = totalResult[0]?.count || 0;
-    return { data, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+    return { data: data.map(toApiKeyResponse), pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
   });
 
   app.get('/api-keys/:id', {
@@ -92,9 +103,9 @@ export const apiKeyRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     preHandler: [app.requireScope('admin:read')]
   }, async (request, reply) => {
-    const [key] = await db.select({ ...schema.apiKeys, keyHash: undefined }).from(schema.apiKeys).where(eq(schema.apiKeys.id, request.params.id)).limit(1);
+    const [key] = await db.select().from(schema.apiKeys).where(eq(schema.apiKeys.id, request.params.id)).limit(1);
     if (!key) return reply.code(404).send({ error: 'Not Found', message: 'API key not found' });
-    return key;
+    return toApiKeyResponse(key);
   });
 
   app.post('/api-keys', {
@@ -107,7 +118,7 @@ export const apiKeyRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     preHandler: [app.requireScope('admin:write')]
   }, async (request, reply) => {
-    const userId = request.body.userId || request.user!.id;
+    const userId = request.body.userId || request.authUser!.id;
     
     const [user] = await db.select().from(schema.users).where(eq(schema.users.id, userId)).limit(1);
     if (!user) return reply.code(400).send({ error: 'Validation Error', message: 'User not found', details: [{ field: 'userId', message: 'User not found' }] });
@@ -122,11 +133,11 @@ export const apiKeyRoutes: FastifyPluginAsyncZod = async (app) => {
       keyPrefix,
       scopes: request.body.scopes || [],
       userId,
-      createdBy: request.user!.id,
+      createdBy: request.authUser!.id,
       expiresAt: request.body.expiresAt ? new Date(request.body.expiresAt) : null
     }).returning();
 
-    return reply.code(201).send({ ...apiKey, keyHash: undefined, key });
+    return reply.code(201).send({ ...toApiKeyResponse(apiKey), key });
   });
 
   app.patch('/api-keys/:id', {
@@ -148,7 +159,7 @@ export const apiKeyRoutes: FastifyPluginAsyncZod = async (app) => {
     else if (updateData.expiresAt) updateData.expiresAt = new Date(updateData.expiresAt);
 
     const [updated] = await db.update(schema.apiKeys).set(updateData).where(eq(schema.apiKeys.id, request.params.id)).returning();
-    return { ...updated, keyHash: undefined };
+    return toApiKeyResponse(updated);
   });
 
   app.delete('/api-keys/:id', {
@@ -184,6 +195,6 @@ export const apiKeyRoutes: FastifyPluginAsyncZod = async (app) => {
     const newKeyPrefix = newKey.slice(0, 8);
 
     const [updated] = await db.update(schema.apiKeys).set({ keyHash: newKeyHash, keyPrefix: newKeyPrefix, updatedAt: new Date() }).where(eq(schema.apiKeys.id, request.params.id)).returning();
-    return { ...updated, keyHash: undefined, key: newKey };
+    return { ...toApiKeyResponse(updated), key: newKey };
   });
 };

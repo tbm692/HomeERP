@@ -1,7 +1,7 @@
 import { pgTable, uuid, varchar, text, timestamp, boolean, integer, index, uniqueIndex, numeric } from 'drizzle-orm/pg-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { users } from './users';
+import { users } from './users.js';
 
 export let units: ReturnType<typeof pgTable>;
 

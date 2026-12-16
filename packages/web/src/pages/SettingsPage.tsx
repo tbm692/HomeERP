@@ -6,7 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 
 export function SettingsPage() {
-  const { user, refresh } = useAuth();
+  const { user } = useAuth();
   const [showKeyModal, setShowKeyModal] = useState(false);
   const [newKeyName, setNewKeyName] = useState('');
   const [newKeyScopes, setNewKeyScopes] = useState<string[]>(['purchases:read', 'purchases:write', 'stock:read', 'stock:write', 'catalog:read']);
