@@ -45,6 +45,7 @@ import authPlugin from './plugins/auth';
 import auditPlugin from './plugins/audit';
 import { errorHandler } from './plugins/error-handler';
 import { healthRoutes } from './routes/health';
+import { authRoutes } from './routes/auth';
 
 // Module registration: import the module objects and register them directly.
 // (Modules' own side-effect `registerModule()` calls resolve @homeerp/api to
@@ -128,6 +129,7 @@ async function buildApp() {
   await app.register(auditPlugin);
 
   await app.register(healthRoutes, { prefix: '/v1' });
+  await app.register(authRoutes, { prefix: '/v1' });
   await registerModules(app);
 
   app.setErrorHandler(errorHandler);

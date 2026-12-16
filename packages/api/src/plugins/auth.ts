@@ -90,7 +90,7 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
   };
 
   app.addHook('preHandler', async (request, reply) => {
-    const publicPaths = ['/v1/health', '/v1/ready', '/docs', '/documentation'];
+    const publicPaths = ['/v1/health', '/v1/ready', '/v1/auth/login', '/docs', '/documentation'];
     if (publicPaths.some(p => request.url.startsWith(p))) return;
 
     const apiKey = request.headers['x-api-key'] as string | undefined;
