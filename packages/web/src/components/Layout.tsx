@@ -223,7 +223,7 @@ export function Layout() {
           color: var(--text-dim);
           border-radius: 6px;
           margin-bottom: 2px;
-          cursor: pointer;
+          cursor: text;
           background: var(--bg-elev);
           display: flex;
           align-items: center;
@@ -301,8 +301,8 @@ const styles: Record<string, React.CSSProperties> = {
     top: 0,
     zIndex: 100
   },
-  topbarLeft: { display: 'flex', alignItems: 'center', gap: '8px' },
-  topbarRight: { display: 'flex', alignItems: 'center', gap: '8px' },
+  topbarLeft: { display: 'flex', alignItems: 'center', gap: '4px' },
+  topbarRight: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' },
   menuButton: {
     display: 'flex',
     background: 'none',
@@ -360,7 +360,7 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '1rem',
     fontWeight: 500,
     textAlign: 'left',
-    cursor: 'pointer'
+    cursor: 'text'
   },
   navLinkActive: {
     backgroundColor: 'var(--accent-bg)',
