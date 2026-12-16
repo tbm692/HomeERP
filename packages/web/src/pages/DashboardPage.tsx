@@ -11,10 +11,10 @@ export function DashboardPage() {
   const { data: stores } = useQuery({ queryKey: ['stores'], queryFn: () => api.get('/v1/catalog/stores?limit=5').then(r => r.data.data) });
 
   const stats = [
-    { label: 'Produkte', value: products?.pagination?.total || 0, icon: '📦', color: 'var(--accent)' },
-    { label: t('dashboard.categories'), value: categories?.pagination?.total || 0, icon: '🏷️', color: '#4caf50' },
-    { label: t('dashboard.units'), value: units?.pagination?.total || 0, icon: '📏', color: '#ff9800' },
-    { label: t('dashboard.stores'), value: stores?.pagination?.total || 0, icon: '🏪', color: '#9c27b0' }
+    { label: 'Produkte', value: products?.pagination?.total || 0, color: 'var(--accent)' },
+    { label: t('dashboard.categories'), value: categories?.pagination?.total || 0, color: '#4caf50' },
+    { label: t('dashboard.units'), value: units?.pagination?.total || 0, color: '#ff9800' },
+    { label: t('dashboard.stores'), value: stores?.pagination?.total || 0, color: '#9c27b0' }
   ];
 
   return (
@@ -24,7 +24,7 @@ export function DashboardPage() {
       <div style={styles.statsGrid}>
         {stats.map(stat => (
           <div key={stat.label} style={styles.statCard}>
-            <div style={{ ...styles.statIcon, backgroundColor: stat.color }}>{stat.icon}</div>
+            <div style={{ ...styles.statIcon, backgroundColor: stat.color }}></div>
             <div style={styles.statValue}>{stat.value}</div>
             <div style={styles.statLabel}>{stat.label}</div>
           </div>
@@ -54,7 +54,7 @@ export function DashboardPage() {
             <ul style={styles.list}>
               {categories.data.map((c: Category) => (
                 <li key={c.id} style={styles.listItem}>
-                  <span style={styles.listItemName}>{c.icon || '📦'} {c.name}</span>
+                  <span style={styles.listItemName}>{c.name}</span>
                   <span style={styles.listItemMeta}>{c.slug}</span>
                 </li>
               ))}
