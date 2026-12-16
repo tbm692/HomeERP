@@ -50,6 +50,11 @@ export function Layout() {
       { path: '/units', label: t('nav.units') }
     ]},
     // @ts-ignore
+    { group: 'connections', label: t('nav.connections'), icon: 'M5 12h14', items: [
+      { path: '/mqtt', label: t('nav.mqtt') },
+      { path: '/devices', label: t('nav.devices') }
+    ]},
+    // @ts-ignore
     { path: '/settings', label: t('nav.settings'), isSection: true }
   ];
 
