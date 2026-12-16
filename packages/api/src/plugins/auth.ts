@@ -1,0 +1,141 @@
+import { FastifyPluginAsync } from 'fastify';
+import { createHash } from 'crypto';
+import { db, schema } from '@homeerp/db-postgres';
+import { eq, and } from 'drizzle-orm';
+import { ZodTypeProvider } from 'fastify-type-provider-zod';
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    user?: {
+      id: string;
+      email: string;
+      name: string;
+      isAdmin: boolean;
+      scopes: string[];
+    };
+    apiKey?: {
+      id: string;
+      name: string;
+      scopes: string[];
+      userId: string;
+    };
+  }
+}
+
+export const authPlugin: FastifyPluginAsync = async (app) => {
+  app.decorateRequest('user', null);
+  app.decorateRequest('apiKey', null);
+
+  const verifyApiKey = async (key: string) => {
+    const keyHash = createHash('sha256').update(key).digest('hex');
+    const [apiKey] = await db
+      .select()
+      .from(schema.apiKeys)
+      .where(and(
+        eq(schema.apiKeys.keyHash, keyHash),
+        eq(schema.apiKeys.isActive, true)
+      ))
+      .limit(1);
+    
+    if (!apiKey) return null;
+    if (apiKey.expiresAt && new Date(apiKey.expiresAt) < new Date()) return null;
+    
+    return apiKey;
+  };
+
+  const verifyJwtToken = async (token: string) => {
+    try {
+      const decoded = app.jwt.verify<{ id: string; email: string; name: string; isAdmin: boolean }>(token);
+      const [user] = await db
+        .select()
+        .from(schema.users)
+        .where(and(
+          eq(schema.users.id, decoded.id),
+          eq(schema.users.isActive, true)
+        ))
+        .limit(1);
+      
+      if (!user) return null;
+      
+      const roles = await db
+        .select({ permissions: schema.roles.permissions })
+        .from(schema.userRoles)
+        .innerJoin(schema.roles, eq(schema.userRoles.roleId, schema.roles.id))
+        .where(eq(schema.userRoles.userId, user.id));
+      
+      const scopes = roles.flatMap(r => r.permissions);
+      
+      return {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        isAdmin: user.isAdmin,
+        scopes: [...new Set(scopes)]
+      };
+    } catch {
+      return null;
+    }
+  };
+
+  app.addHook('preHandler', async (request, reply) => {
+    const publicPaths = ['/v1/health', '/v1/ready', '/docs', '/documentation'];
+    if (publicPaths.some(p => request.url.startsWith(p))) return;
+
+    const apiKey = request.headers['x-api-key'] as string | undefined;
+    if (apiKey) {
+      const keyData = await verifyApiKey(apiKey);
+      if (keyData) {
+        await db.update(schema.apiKeys)
+          .set({ lastUsedAt: new Date() })
+          .where(eq(schema.apiKeys.id, keyData.id));
+        
+        request.apiKey = {
+          id: keyData.id,
+          name: keyData.name,
+          scopes: keyData.scopes,
+          userId: keyData.userId
+        };
+        return;
+      }
+    }
+
+    const token = request.cookies?.auth_token;
+    if (token) {
+      const user = await verifyJwtToken(token);
+      if (user) {
+        request.user = user;
+        return;
+      }
+    }
+
+    if (request.url.startsWith('/v1/')) {
+      return reply.code(401).send({ 
+        error: 'Unauthorized', 
+        message: 'Valid authentication required' 
+      });
+    }
+  });
+
+  app.decorate('requireScope', (scope: string) => {
+    return async (request: any, reply: any) => {
+      const scopes = request.user?.scopes || request.apiKey?.scopes || [];
+      if (!scopes.includes(scope) && !scopes.includes('*') && !request.user?.isAdmin) {
+        return reply.code(403).send({ 
+          error: 'Forbidden', 
+          message: `Required scope: ${scope}` 
+        });
+      }
+    };
+  });
+
+  app.decorate('requireAdmin', () => {
+    return async (request: any, reply: any) => {
+      if (!request.user?.isAdmin) {
+        return reply.code(403).send({ 
+          error: 'Forbidden', 
+          message: 'Admin access required' 
+        });
+      }
+    };
+  });
+};

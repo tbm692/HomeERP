@@ -1,0 +1,28 @@
+{
+  "name": "homeerp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Personal Home-ERP for Tobias Brandstetter",
+  "scripts": {
+    "dev": "pnpm --filter @homeerp/api run dev & pnpm --filter @homeerp/web run dev",
+    "build": "pnpm run build:db && pnpm run build:api && pnpm run build:web",
+    "build:db": "pnpm --filter @homeerp/db-postgres run build",
+    "build:api": "pnpm --filter @homeerp/api run build",
+    "build:web": "pnpm --filter @homeerp/web run build",
+    "typecheck": "pnpm --filter @homeerp/db-postgres run typecheck && pnpm --filter @homeerp/api run typecheck && pnpm --filter @homeerp/web run typecheck",
+    "test": "pnpm --filter @homeerp/db-postgres run test && pnpm --filter @homeerp/api run test && pnpm --filter @homeerp/web run test",
+    "db:migrate": "pnpm --filter @homeerp/db-postgres run db:migrate",
+    "db:seed": "pnpm --filter @homeerp/db-postgres run db:seed",
+    "db:studio": "pnpm --filter @homeerp/db-postgres run db:studio",
+    "lint": "pnpm --filter @homeerp/api run lint && pnpm --filter @homeerp/web run lint",
+    "clean": "pnpm --filter @homeerp/db-postgres run clean && pnpm --filter @homeerp/api run clean && pnpm --filter @homeerp/web run clean"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "pnpm@9.12.0",
+  "devDependencies": {
+    "@types/node": "^22.7.0",
+    "typescript": "^5.6.0"
+  }
+}
