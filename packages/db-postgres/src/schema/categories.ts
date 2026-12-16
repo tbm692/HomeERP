@@ -3,7 +3,9 @@ import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { users } from './users';
 
-export const categories = pgTable(
+export let categories: ReturnType<typeof pgTable>;
+
+categories = pgTable(
   'categories',
   {
     id: uuid('id').primaryKey().defaultRandom(),

@@ -1,15 +1,17 @@
-import { pgTable, uuid, varchar, text, timestamp, boolean, integer, index, uniqueIndex, pgEnum, numeric, jsonb, AnyPgTable } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, text, timestamp, boolean, integer, index, uniqueIndex, pgEnum, numeric, jsonb } from 'drizzle-orm/pg-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { users } from './users';
 
 export const locationTypeEnum = pgEnum('location_type', ['warehouse', 'shelf', 'bin', 'fridge', 'freezer', 'pantry', 'other']);
 
-export const locations = pgTable(
+export let locations: ReturnType<typeof pgTable>;
+
+locations = pgTable(
   'locations',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    parentId: uuid('parent_id').references((): AnyPgTable => locations, { onDelete: 'set null' }),
+    parentId: uuid('parent_id').references(() => locations.id, { onDelete: 'set null' }),
     code: varchar('code', { length: 50 }).notNull().unique(),
     name: varchar('name', { length: 100 }).notNull(),
     description: text('description'),

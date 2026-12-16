@@ -1,4 +1,5 @@
-import { pgTable, uuid, varchar, text, timestamp, boolean, numeric, integer, index, uniqueIndex, pgEnum, jsonb, sql } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, text, timestamp, boolean, numeric, integer, index, uniqueIndex, pgEnum, jsonb } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { users } from './users';
@@ -23,7 +24,7 @@ export const stock = pgTable(
     serialNumber: varchar('serial_number', { length: 100 }),
     quantity: numeric('quantity', { precision: 15, scale: 3 }).notNull().default('0'),
     reservedQuantity: numeric('reserved_quantity', { precision: 15, scale: 3 }).default('0'),
-    availableQuantity: numeric('available_quantity', { precision: 15, scale: 3 }).generatedAlwaysAs(sql`(${stock.quantity} - ${stock.reservedQuantity})`),
+    availableQuantity: numeric('available_quantity', { precision: 15, scale: 3 }).generatedAlwaysAs(sql`(quantity - reserved_quantity)`),
     status: stockStatusEnum('status').default('available').notNull(),
     expiryDate: timestamp('expiry_date', { withTimezone: true }),
     manufactureDate: timestamp('manufacture_date', { withTimezone: true }),
