@@ -9,7 +9,7 @@ export function DashboardPage() {
   const { data: stores } = useQuery({ queryKey: ['stores'], queryFn: () => api.get('/v1/catalog/stores?limit=5').then(r => r.data.data) });
 
   const stats = [
-    { label: 'Produkte', value: products?.pagination?.total || 0, icon: '📦', color: '#1976d2' },
+    { label: 'Produkte', value: products?.pagination?.total || 0, icon: '📦', color: 'var(--accent)' },
     { label: 'Kategorien', value: categories?.pagination?.total || 0, icon: '🏷️', color: '#4caf50' },
     { label: 'Einheiten', value: units?.pagination?.total || 0, icon: '📏', color: '#ff9800' },
     { label: 'Geschäfte', value: stores?.pagination?.total || 0, icon: '🏪', color: '#9c27b0' }
@@ -67,7 +67,7 @@ export function DashboardPage() {
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  pageTitle: { margin: '0 0 24px', fontSize: '1.75rem', fontWeight: 600, color: '#333' },
+  pageTitle: { margin: '0 0 24px', fontSize: '1.75rem', fontWeight: 600, color: 'var(--text)' },
   statsGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
@@ -76,9 +76,9 @@ const styles: Record<string, React.CSSProperties> = {
   },
   statCard: {
     padding: '24px',
-    backgroundColor: '#fff',
+    backgroundColor: 'var(--bg-elev)',
     borderRadius: '12px',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+    boxShadow: '0 1px 3px var(--shadow)',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
@@ -94,20 +94,20 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '1.5rem',
     marginBottom: '12px'
   },
-  statValue: { fontSize: '2rem', fontWeight: 700, color: '#333' },
-  statLabel: { fontSize: '0.9rem', color: '#666', marginTop: '4px' },
+  statValue: { fontSize: '2rem', fontWeight: 700, color: 'var(--text)' },
+  statLabel: { fontSize: '0.9rem', color: 'var(--text-dim)', marginTop: '4px' },
   sectionGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
     gap: '24px'
   },
   section: {
-    backgroundColor: '#fff',
+    backgroundColor: 'var(--bg-elev)',
     borderRadius: '12px',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+    boxShadow: '0 1px 3px var(--shadow)',
     padding: '24px'
   },
-  sectionTitle: { margin: '0 0 16px', fontSize: '1.1rem', fontWeight: 600, color: '#333' },
+  sectionTitle: { margin: '0 0 16px', fontSize: '1.1rem', fontWeight: 600, color: 'var(--text)' },
   list: { margin: 0, padding: 0, listStyle: 'none' },
   listItem: {
     display: 'flex',
@@ -116,7 +116,7 @@ const styles: Record<string, React.CSSProperties> = {
     padding: '12px 0',
     borderBottom: '1px solid #f0f0f0'
   },
-  listItemName: { fontWeight: 500, color: '#333' },
-  listItemMeta: { fontSize: '0.85rem', color: '#999' },
-  empty: { margin: 0, color: '#999', textAlign: 'center', padding: '24px 0' }
+  listItemName: { fontWeight: 500, color: 'var(--text)' },
+  listItemMeta: { fontSize: '0.85rem', color: 'var(--text-faint)' },
+  empty: { margin: 0, color: 'var(--text-faint)', textAlign: 'center', padding: '24px 0' }
 };

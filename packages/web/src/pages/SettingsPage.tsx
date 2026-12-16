@@ -84,7 +84,7 @@ export function SettingsPage() {
       <section style={styles.section}>
         <h2 style={styles.sectionTitle}>Passwort ändern</h2>
         {pwMessage && (
-          <div style={{ ...styles.warningText, backgroundColor: pwMessage.type === 'ok' ? '#e8f5e9' : '#ffebee', color: pwMessage.type === 'ok' ? '#2e7d32' : '#c62828' }}>
+          <div style={{ ...styles.warningText, backgroundColor: pwMessage.type === 'ok' ? 'var(--success-bg)' : '#ffebee', color: pwMessage.type === 'ok' ? '#2e7d32' : '#c62828' }}>
             {pwMessage.text}
           </div>
         )}
@@ -141,7 +141,7 @@ export function SettingsPage() {
                       </div>
                     </td>
                     <td>{key.lastUsedAt ? new Date(key.lastUsedAt).toLocaleString('de-AT') : 'Nie'}</td>
-                    <td><span style={{ ...styles.statusBadge, backgroundColor: key.isActive ? '#e8f5e9' : '#fff3e0' }}>{key.isActive ? 'Aktiv' : 'Inaktiv'}</span></td>
+                    <td><span style={{ ...styles.statusBadge, backgroundColor: key.isActive ? 'var(--success-bg)' : 'var(--warning-bg)' }}>{key.isActive ? 'Aktiv' : 'Inaktiv'}</span></td>
                     <td>
                       <button onClick={() => regenerateKeyMutation.mutate(key.id)} disabled={regenerateKeyMutation.isPending} style={styles.actionButton}>Neu generieren</button>
                       <button onClick={() => setDeleteConfirm(key)} disabled={deleteKeyMutation.isPending} style={{ ...styles.actionButton, ...styles.deleteButton }}>Löschen</button>
@@ -223,44 +223,44 @@ export function SettingsPage() {
 
 const styles: Record<string, React.CSSProperties> = {
   container: { maxWidth: '800px' },
-  pageTitle: { margin: '0 0 24px', fontSize: '1.75rem', fontWeight: 600, color: '#333' },
-  section: { backgroundColor: '#fff', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', padding: '24px', marginBottom: '24px' },
-  sectionTitle: { margin: '0 0 8px', fontSize: '1.1rem', fontWeight: 600, color: '#333' },
-  sectionDescription: { margin: '0 0 16px', color: '#666', fontSize: '0.9rem' },
-  profileCard: { display: 'flex', gap: '24px', alignItems: 'center', padding: '16px', backgroundColor: '#f5f5f5', borderRadius: '8px' },
+  pageTitle: { margin: '0 0 24px', fontSize: '1.75rem', fontWeight: 600, color: 'var(--text)' },
+  section: { backgroundColor: 'var(--bg-elev)', borderRadius: '12px', boxShadow: '0 1px 3px var(--shadow)', padding: '24px', marginBottom: '24px' },
+  sectionTitle: { margin: '0 0 8px', fontSize: '1.1rem', fontWeight: 600, color: 'var(--text)' },
+  sectionDescription: { margin: '0 0 16px', color: 'var(--text-dim)', fontSize: '0.9rem' },
+  profileCard: { display: 'flex', gap: '24px', alignItems: 'center', padding: '16px', backgroundColor: 'var(--bg)', borderRadius: '8px' },
   profileInfo: { display: 'flex', alignItems: 'center', gap: '16px' },
-  profileAvatar: { width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#1976d2', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', fontWeight: 600 },
+  profileAvatar: { width: '56px', height: '56px', borderRadius: '50%', backgroundColor: 'var(--accent)', color: 'var(--bg-elev)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', fontWeight: 600 },
   profileName: { margin: '0 0 4px', fontSize: '1.1rem', fontWeight: 600 },
-  profileEmail: { margin: 0, color: '#666' },
-  profileMeta: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px', fontSize: '0.9rem', color: '#333' },
+  profileEmail: { margin: 0, color: 'var(--text-dim)' },
+  profileMeta: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px', fontSize: '0.9rem', color: 'var(--text)' },
   keysHeader: { display: 'flex', justifyContent: 'flex-end', marginBottom: '16px' },
-  addButton: { padding: '10px 20px', backgroundColor: '#1976d2', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 500, cursor: 'pointer' },
-  loading: { padding: '48px', textAlign: 'center', color: '#666' },
-  empty: { margin: 0, color: '#999', textAlign: 'center', padding: '24px 0' },
+  addButton: { padding: '10px 20px', backgroundColor: 'var(--accent)', color: 'var(--bg-elev)', border: 'none', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 500, cursor: 'pointer' },
+  loading: { padding: '48px', textAlign: 'center', color: 'var(--text-dim)' },
+  empty: { margin: 0, color: 'var(--text-faint)', textAlign: 'center', padding: '24px 0' },
   tableContainer: { overflow: 'auto' },
   table: { width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' },
-  cellName: { fontWeight: 500, color: '#333' },
+  cellName: { fontWeight: 500, color: 'var(--text)' },
   scopes: { display: 'flex', flexWrap: 'wrap', gap: '4px' },
-  scopeTag: { padding: '2px 8px', backgroundColor: '#e3f2fd', color: '#1976d2', borderRadius: '4px', fontSize: '0.7rem' },
-  statusBadge: { padding: '4px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 500, color: '#333' },
-  actionButton: { padding: '6px 12px', border: '1px solid #ddd', borderRadius: '6px', backgroundColor: '#fff', color: '#333', cursor: 'pointer', fontSize: '0.8rem', marginRight: '8px' },
-  deleteButton: { borderColor: '#ef5350', color: '#ef5350' },
-  modalOverlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', zIndex: 1000 },
-  modal: { backgroundColor: '#fff', borderRadius: '12px', width: '100%', maxWidth: '500px', boxShadow: '0 8px 32px rgba(0,0,0,0.2)', overflow: 'hidden' },
-  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px', borderBottom: '1px solid #eee' },
-  modalTitle: { margin: 0, fontSize: '1.25rem', fontWeight: 600, color: '#333' },
-  modalClose: { background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: '#999', padding: '0 8px' },
+  scopeTag: { padding: '2px 8px', backgroundColor: 'var(--accent-bg)', color: 'var(--accent)', borderRadius: '4px', fontSize: '0.7rem' },
+  statusBadge: { padding: '4px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 500, color: 'var(--text)' },
+  actionButton: { padding: '6px 12px', border: '1px solid var(--border)', borderRadius: '6px', backgroundColor: 'var(--bg-elev)', color: 'var(--text)', cursor: 'pointer', fontSize: '0.8rem', marginRight: '8px' },
+  deleteButton: { borderColor: 'var(--danger)', color: 'var(--danger)' },
+  modalOverlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', zIndex: 1000 },
+  modal: { backgroundColor: 'var(--bg-elev)', borderRadius: '12px', width: '100%', maxWidth: '500px', boxShadow: '0 8px 32px var(--shadow)', overflow: 'hidden' },
+  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px', borderBottom: '1px solid var(--border)' },
+  modalTitle: { margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--text)' },
+  modalClose: { background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: 'var(--text-faint)', padding: '0 8px' },
   modalContent: { padding: '24px' },
   field: { marginBottom: '16px' },
-  label: { display: 'block', fontSize: '0.85rem', fontWeight: 500, color: '#333', marginBottom: '6px' },
-  input: { width: '100%', padding: '10px 12px', border: '1px solid #ddd', borderRadius: '8px', fontSize: '0.9rem', boxSizing: 'border-box' },
+  label: { display: 'block', fontSize: '0.85rem', fontWeight: 500, color: 'var(--text)', marginBottom: '6px' },
+  input: { width: '100%', padding: '10px 12px', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.9rem', boxSizing: 'border-box' },
   scopesGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' },
-  scopeCheckbox: { display: 'flex', alignItems: 'center', gap: '8px', padding: '8px', border: '1px solid #ddd', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' },
+  scopeCheckbox: { display: 'flex', alignItems: 'center', gap: '8px', padding: '8px', border: '1px solid var(--border)', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' },
   modalActions: { display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid #eee' },
-  cancelButton: { padding: '10px 20px', border: '1px solid #ddd', borderRadius: '8px', backgroundColor: '#fff', color: '#333', cursor: 'pointer', fontSize: '0.9rem' },
-  submitButton: { padding: '10px 20px', border: 'none', borderRadius: '8px', backgroundColor: '#1976d2', color: '#fff', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 500 },
-  warningText: { margin: '0 0 16px', padding: '12px', backgroundColor: '#fff3e0', color: '#e65100', borderRadius: '8px', fontSize: '0.9rem' },
-  keyDisplay: { display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '16px', padding: '12px', backgroundColor: '#f5f5f5', borderRadius: '8px' },
+  cancelButton: { padding: '10px 20px', border: '1px solid var(--border)', borderRadius: '8px', backgroundColor: 'var(--bg-elev)', color: 'var(--text)', cursor: 'pointer', fontSize: '0.9rem' },
+  submitButton: { padding: '10px 20px', border: 'none', borderRadius: '8px', backgroundColor: 'var(--accent)', color: 'var(--bg-elev)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 500 },
+  warningText: { margin: '0 0 16px', padding: '12px', backgroundColor: 'var(--warning-bg)', color: 'var(--warning-text)', borderRadius: '8px', fontSize: '0.9rem' },
+  keyDisplay: { display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '16px', padding: '12px', backgroundColor: 'var(--bg)', borderRadius: '8px' },
   keyDisplayCode: { flex: 1, fontSize: '0.9rem', wordBreak: 'break-all' },
-  copyButton: { padding: '8px 16px', border: '1px solid #ddd', borderRadius: '6px', backgroundColor: '#fff', cursor: 'pointer', fontSize: '0.85rem' }
+  copyButton: { padding: '8px 16px', border: '1px solid var(--border)', borderRadius: '6px', backgroundColor: 'var(--bg-elev)', cursor: 'pointer', fontSize: '0.85rem' }
 };

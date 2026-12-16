@@ -1,3 +1,51 @@
+/* Dark mode by default via CSS custom properties.
+   [data-theme="light"] opts out. */
+:root, [data-theme="dark"] {
+  --bg: #121417;
+  --bg-elev: #1c2025;
+  --bg-elev-2: #242930;
+  --bg-hover: #2a3038;
+  --text: #e6e8eb;
+  --text-dim: #9aa0a8;
+  --text-faint: #6b7078;
+  --border: #333a44;
+  --accent: #4da3ff;
+  --accent-bg: #1a3350;
+  --danger: #ef5350;
+  --danger-bg: #4a1f1f;
+  --warning-bg: #4a3a1a;
+  --warning-text: #ffb74d;
+  --success-bg: #1e3a24;
+  --success-text: #81c784;
+  --input-bg: #1c2025;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --scrollbar-track: #1c2025;
+  --scrollbar-thumb: #3a4048;
+}
+
+[data-theme="light"] {
+  --bg: #f5f5f5;
+  --bg-elev: #ffffff;
+  --bg-elev-2: #f5f5f5;
+  --bg-hover: #ececec;
+  --text: #333333;
+  --text-dim: #666666;
+  --text-faint: #999999;
+  --border: #dddddd;
+  --accent: #1976d2;
+  --accent-bg: #e3f2fd;
+  --danger: #ef5350;
+  --danger-bg: #ffebee;
+  --warning-bg: #fff3e0;
+  --warning-text: #e65100;
+  --success-bg: #e8f5e9;
+  --success-text: #2e7d32;
+  --input-bg: #ffffff;
+  --shadow: rgba(0, 0, 0, 0.1);
+  --scrollbar-track: #f1f1f1;
+  --scrollbar-thumb: #c1c1c1;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -13,12 +61,13 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
-  color: #333;
-  background-color: #f5f5f5;
+  color: var(--text);
+  background-color: var(--bg);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 a {
-  color: #1976d2;
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -33,6 +82,9 @@ button {
 input, select, textarea {
   font-family: inherit;
   font-size: inherit;
+  background-color: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
 }
 
 ::-webkit-scrollbar {
@@ -41,16 +93,16 @@ input, select, textarea {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a1a1a1;
+  background: var(--text-faint);
 }
 
 @keyframes spin {
@@ -62,8 +114,8 @@ input, select, textarea {
   display: inline-block;
   width: 16px;
   height: 16px;
-  border: 2px solid #f3f3f3;
-  border-top: 2px solid #1976d2;
+  border: 2px solid var(--border);
+  border-top: 2px solid var(--accent);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }

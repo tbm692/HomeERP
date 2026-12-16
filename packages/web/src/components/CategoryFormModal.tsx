@@ -11,7 +11,7 @@ interface CategoryFormModalProps {
 
 export function CategoryFormModal({ category, categories, onClose, onSubmit, loading }: CategoryFormModalProps) {
   const [formData, setFormData] = useState({
-    parentId: '', name: '', slug: '', description: '', icon: '', color: '#1976d2', sortOrder: 0, isActive: true
+    parentId: '', name: '', slug: '', description: '', icon: '', color: 'var(--accent)', sortOrder: 0, isActive: true
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -23,7 +23,7 @@ export function CategoryFormModal({ category, categories, onClose, onSubmit, loa
         sortOrder: category.sortOrder, isActive: category.isActive
       });
     } else {
-      setFormData({ parentId: '', name: '', slug: '', description: '', icon: '', color: '#1976d2', sortOrder: 0, isActive: true });
+      setFormData({ parentId: '', name: '', slug: '', description: '', icon: '', color: 'var(--accent)', sortOrder: 0, isActive: true });
     }
     setErrors({});
   }, [category]);
@@ -128,21 +128,21 @@ export function CategoryFormModal({ category, categories, onClose, onSubmit, loa
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  overlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', zIndex: 1000, overflow: 'auto' },
-  modal: { backgroundColor: '#fff', borderRadius: '12px', width: '100%', maxWidth: '600px', maxHeight: '90vh', overflow: 'auto', boxShadow: '0 8px 32px rgba(0,0,0,0.2)' },
-  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px', borderBottom: '1px solid #eee' },
-  title: { margin: 0, fontSize: '1.25rem', fontWeight: 600, color: '#333' },
-  closeButton: { background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: '#999', padding: '0 8px' },
+  overlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', zIndex: 1000, overflow: 'auto' },
+  modal: { backgroundColor: 'var(--bg-elev)', borderRadius: '12px', width: '100%', maxWidth: '600px', maxHeight: '90vh', overflow: 'auto', boxShadow: '0 8px 32px var(--shadow)' },
+  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px', borderBottom: '1px solid var(--border)' },
+  title: { margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--text)' },
+  closeButton: { background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: 'var(--text-faint)', padding: '0 8px' },
   form: { padding: '24px' },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '16px' },
   field: { display: 'flex', flexDirection: 'column', gap: '6px' },
-  label: { fontSize: '0.85rem', fontWeight: 500, color: '#333' },
-  input: { padding: '10px 12px', border: '1px solid #ddd', borderRadius: '8px', fontSize: '0.9rem', backgroundColor: '#fff' },
-  inputError: { borderColor: '#ef5350' },
-  select: { padding: '10px 12px', border: '1px solid #ddd', borderRadius: '8px', fontSize: '0.9rem', backgroundColor: '#fff' },
-  colorInput: { width: '60px', height: '40px', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', padding: '2px' },
-  errorText: { fontSize: '0.75rem', color: '#ef5350' },
+  label: { fontSize: '0.85rem', fontWeight: 500, color: 'var(--text)' },
+  input: { padding: '10px 12px', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.9rem', backgroundColor: 'var(--bg-elev)' },
+  inputError: { borderColor: 'var(--danger)' },
+  select: { padding: '10px 12px', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.9rem', backgroundColor: 'var(--bg-elev)' },
+  colorInput: { width: '60px', height: '40px', border: '1px solid var(--border)', borderRadius: '8px', cursor: 'pointer', padding: '2px' },
+  errorText: { fontSize: '0.75rem', color: 'var(--danger)' },
   actions: { display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid #eee' },
-  cancelButton: { padding: '10px 20px', border: '1px solid #ddd', borderRadius: '8px', backgroundColor: '#fff', color: '#333', cursor: 'pointer', fontSize: '0.9rem' },
-  submitButton: { padding: '10px 20px', border: 'none', borderRadius: '8px', backgroundColor: '#1976d2', color: '#fff', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 500 }
+  cancelButton: { padding: '10px 20px', border: '1px solid var(--border)', borderRadius: '8px', backgroundColor: 'var(--bg-elev)', color: 'var(--text)', cursor: 'pointer', fontSize: '0.9rem' },
+  submitButton: { padding: '10px 20px', border: 'none', borderRadius: '8px', backgroundColor: 'var(--accent)', color: 'var(--bg-elev)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 500 }
 };

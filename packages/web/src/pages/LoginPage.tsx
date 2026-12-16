@@ -85,14 +85,14 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: 'var(--bg)',
     padding: '24px'
   },
   card: {
     width: '100%',
     maxWidth: '400px',
     padding: '40px',
-    backgroundColor: '#fff',
+    backgroundColor: 'var(--bg-elev)',
     borderRadius: '12px',
     boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
   },
@@ -100,19 +100,19 @@ const styles: Record<string, React.CSSProperties> = {
     margin: '0 0 8px',
     fontSize: '2rem',
     fontWeight: 600,
-    color: '#1976d2',
+    color: 'var(--accent)',
     textAlign: 'center'
   },
   subtitle: {
     margin: '0 0 32px',
-    color: '#666',
+    color: 'var(--text-dim)',
     textAlign: 'center'
   },
   error: {
     marginBottom: '16px',
     padding: '12px',
-    backgroundColor: '#ffebee',
-    color: '#c62828',
+    backgroundColor: 'var(--danger-bg)',
+    color: 'var(--danger)',
     borderRadius: '8px',
     fontSize: '0.9rem'
   },
@@ -129,11 +129,11 @@ const styles: Record<string, React.CSSProperties> = {
   label: {
     fontSize: '0.85rem',
     fontWeight: 500,
-    color: '#333'
+    color: 'var(--text)'
   },
   input: {
     padding: '12px',
-    border: '1px solid #ddd',
+    border: '1px solid var(--border)',
     borderRadius: '8px',
     fontSize: '1rem',
     transition: 'border-color 0.2s, box-shadow 0.2s'
@@ -141,8 +141,8 @@ const styles: Record<string, React.CSSProperties> = {
   button: {
     marginTop: '8px',
     padding: '14px',
-    backgroundColor: '#1976d2',
-    color: '#fff',
+    backgroundColor: 'var(--accent)',
+    color: 'var(--bg-elev)',
     border: 'none',
     borderRadius: '8px',
     fontSize: '1rem',
@@ -154,6 +154,6 @@ const styles: Record<string, React.CSSProperties> = {
     marginTop: '24px',
     textAlign: 'center',
     fontSize: '0.8rem',
-    color: '#999'
+    color: 'var(--text-faint)'
   }
 };
