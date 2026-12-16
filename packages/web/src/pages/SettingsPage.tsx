@@ -309,7 +309,7 @@ export function SettingsPage() {
           <div style={styles.modal} onClick={e => e.stopPropagation()}>
             <div style={styles.modalHeader}><h2 style={styles.modalTitle}>{t('settings.keyCreated')}</h2></div>
             <div style={styles.modalContent}>
-              <p style={styles.warningText}>⚠️ {t('settings.keyWarning')}</p>
+              <p style={styles.warningText}>{t('settings.keyWarning')}</p>
               <div style={styles.keyDisplay}>
                 <code style={{ flex: 1, wordBreak: 'break-all' }}>{createdKey}</code>
                 <button onClick={() => navigator.clipboard.writeText(createdKey)} style={styles.smallButton}>{t('settings.copy')}</button>

@@ -90,7 +90,7 @@ export function CategoryFormModal({ category, categories, onClose, onSubmit, loa
             </div>
             <div style={styles.field}>
               <label htmlFor="icon" style={styles.label}>Icon (Emoji)</label>
-              <input id="icon" type="text" maxLength={4} value={formData.icon} onChange={e => handleChange('icon', e.target.value)} style={styles.input} placeholder="📦" />
+              <input id="icon" type="text" maxLength={4} value={formData.icon} onChange={e => handleChange('icon', e.target.value)} style={styles.input} placeholder="icon" />
             </div>
             <div style={styles.field}>
               <label htmlFor="color" style={styles.label}>Farbe</label>

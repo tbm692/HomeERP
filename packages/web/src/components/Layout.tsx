@@ -16,81 +16,82 @@ export function Layout() {
     navigate('/login');
   };
 
+  // Reddit-style: text-only, no icons/emojis
   const navigation = [
-    { path: '/', label: t('nav.dashboard'), icon: '📊' },
-    { path: '/products', label: t('nav.products'), icon: '📦' },
-    { path: '/categories', label: t('nav.categories'), icon: '🏷️' },
-    { path: '/units', label: t('nav.units'), icon: '📏' },
-    { path: '/stores', label: t('nav.stores'), icon: '🏪' },
-    { path: '/settings', label: t('nav.settings'), icon: '⚙️' }
+    { path: '/', label: t('nav.dashboard') },
+    { path: '/products', label: t('nav.products') },
+    { path: '/categories', label: t('nav.categories') },
+    { path: '/units', label: t('nav.units') },
+    { path: '/stores', label: t('nav.stores') },
+    { path: '/settings', label: t('nav.settings') }
   ];
 
   return (
     <div style={styles.container}>
-      <style>{`
-        @media (max-width: 768px) {
-          .homeerp-nav {
-            display: ${mobileMenuOpen ? 'flex' : 'none'};
-            flex-direction: column;
-            position: absolute;
-            top: 64px;
-            left: 0;
-            right: 0;
-            background-color: var(--bg-elev);
-            padding: 16px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-          }
-          .homeerp-mobile-menu-button { display: block; }
-        }
-      `}</style>
-      <header style={styles.header}>
-        <div style={styles.headerLeft}>
-          <h1 style={styles.logo}>HomeERP</h1>
-          <nav className="homeerp-nav" style={styles.nav} aria-label={t('nav.toggleMenu')}>
-            {navigation.map(item => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                style={({ isActive }) => ({
-                  ...styles.navLink,
-                  ...(isActive ? styles.navLinkActive : {})
-                })}
-              >
-                <span>{item.icon}</span>
-                <span>{item.label}</span>
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-        <div style={styles.headerRight}>
-          <button
-            onClick={toggle}
-            style={styles.themeButton}
-            aria-label={t('nav.toggleTheme')}
-            title={t('nav.toggleTheme')}
-          >
-            {theme === 'dark' ? '☀️' : '🌙'}
-          </button>
-          <div style={styles.userMenu}>
-            <span style={styles.userName}>{user?.name}</span>
-            <button onClick={handleLogout} style={styles.logoutButton}>
-              {t('nav.logout')}
-            </button>
-          </div>
+      {/* Slim top bar */}
+      <header style={styles.topbar}>
+        <div style={styles.topbarLeft}>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="homeerp-mobile-menu-button"
-            style={styles.mobileMenuButton}
+            style={styles.menuButton}
             aria-expanded={mobileMenuOpen}
             aria-label={t('nav.toggleMenu')}
           >
             ☰
           </button>
+          <span style={styles.logo}>{t('app.name')}</span>
+        </div>
+        <div style={styles.topbarRight}>
+          <button onClick={toggle} style={styles.iconButton} aria-label={t('nav.toggleTheme')} title={t('nav.toggleTheme')}>
+            {theme === 'dark' ? '○' : '●'}
+          </button>
+          <span style={styles.userName}>{user?.name}</span>
+          <button onClick={handleLogout} style={styles.textButton}>{t('nav.logout')}</button>
         </div>
       </header>
-      <main style={styles.main}>
-        <Outlet />
-      </main>
+
+      <div style={styles.body}>
+        {/* Left sidebar, Reddit-style */}
+        <aside className={`homeerp-sidebar ${mobileMenuOpen ? 'open' : ''}`} style={styles.sidebar}>
+          <nav style={styles.nav} aria-label={t('nav.toggleMenu')}>
+            {navigation.map(item => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === '/'}
+                onClick={() => setMobileMenuOpen(false)}
+                style={({ isActive }) => ({
+                  ...styles.navLink,
+                  ...(isActive ? styles.navLinkActive : {})
+                })}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+        </aside>
+
+        {/* Main content */}
+        <main style={styles.main}>
+          <Outlet />
+        </main>
+      </div>
+
+      <style>{`
+        @media (max-width: 768px) {
+          .homeerp-sidebar {
+            display: none;
+            position: fixed;
+            top: 48px;
+            left: 0;
+            bottom: 0;
+            width: 220px;
+            z-index: 99;
+            border-right: 1px solid var(--border);
+          }
+          .homeerp-sidebar.open { display: block; }
+        }
+      `}</style>
     </div>
   );
 }
@@ -101,98 +102,86 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     flexDirection: 'column',
     backgroundColor: 'var(--bg)',
-    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    fontSize: '14px'
   },
-  header: {
+  topbar: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: '0 24px',
-    height: '64px',
+    height: '48px',
+    padding: '0 16px',
     backgroundColor: 'var(--bg-elev)',
-    boxShadow: '0 1px 3px var(--shadow)',
+    borderBottom: '1px solid var(--border)',
     position: 'sticky',
     top: 0,
     zIndex: 100
   },
-  headerLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '24px'
+  topbarLeft: { display: 'flex', alignItems: 'center', gap: '12px' },
+  topbarRight: { display: 'flex', alignItems: 'center', gap: '12px' },
+  menuButton: {
+    display: 'none',
+    background: 'none',
+    border: 'none',
+    color: 'var(--text)',
+    fontSize: '1.1rem',
+    cursor: 'pointer',
+    padding: '4px 8px'
   },
-  logo: {
-    margin: 0,
-    fontSize: '1.5rem',
-    fontWeight: 600,
-    color: 'var(--accent)'
-  },
-  nav: {
-    display: 'flex',
-    gap: '8px'
-  },
-  navLink: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '8px 16px',
-    borderRadius: '8px',
-    color: 'var(--text-dim)',
-    textDecoration: 'none',
-    fontSize: '0.9rem',
-    fontWeight: 500,
-    transition: 'all 0.2s'
-  },
-  navLinkActive: {
-    backgroundColor: 'var(--accent-bg)',
-    color: 'var(--accent)'
-  },
-  headerRight: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '16px'
-  },
-  userMenu: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '16px'
-  },
-  userName: {
-    fontSize: '0.9rem',
-    color: 'var(--text)'
-  },
-  themeButton: {
-    padding: '6px 10px',
+  logo: { fontSize: '1.1rem', fontWeight: 700, color: 'var(--text)', letterSpacing: '-0.02em' },
+  iconButton: {
     background: 'none',
     border: '1px solid var(--border)',
-    borderRadius: '8px',
+    borderRadius: '50%',
+    width: '28px',
+    height: '28px',
     cursor: 'pointer',
-    fontSize: '1rem',
-    lineHeight: 1
+    color: 'var(--text-dim)',
+    fontSize: '0.8rem',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center'
   },
-  logoutButton: {
-    padding: '6px 12px',
-    border: '1px solid var(--border)',
-    borderRadius: '6px',
-    backgroundColor: 'var(--bg-elev)',
+  userName: { fontSize: '0.85rem', color: 'var(--text-dim)' },
+  textButton: {
+    background: 'none',
+    border: 'none',
     color: 'var(--text-dim)',
     cursor: 'pointer',
     fontSize: '0.85rem',
-    transition: 'all 0.2s'
+    padding: '4px 8px',
+    borderRadius: '4px'
   },
-  mobileMenuButton: {
-    display: 'none',
-    padding: '8px',
-    background: 'none',
-    border: 'none',
-    fontSize: '1.5rem',
-    cursor: 'pointer'
+  body: { display: 'flex', flex: 1, maxWidth: '1200px', width: '100%', margin: '0 auto' },
+  sidebar: {
+    width: '220px',
+    flexShrink: 0,
+    padding: '16px 8px',
+    position: 'sticky',
+    top: '48px',
+    alignSelf: 'flex-start',
+    height: 'calc(100vh - 48px)',
+    backgroundColor: 'var(--bg)'
+  },
+  nav: { display: 'flex', flexDirection: 'column', gap: '2px' },
+  navLink: {
+    display: 'block',
+    padding: '8px 12px',
+    borderRadius: '6px',
+    color: 'var(--text-dim)',
+    textDecoration: 'none',
+    fontSize: '0.9rem',
+    fontWeight: 500
+  },
+  navLinkActive: {
+    backgroundColor: 'var(--accent-bg)',
+    color: 'var(--accent)',
+    fontWeight: 600
   },
   main: {
     flex: 1,
-    padding: '24px',
-    maxWidth: '1400px',
-    width: '100%',
-    margin: '0 auto',
-    boxSizing: 'border-box'
+    padding: '20px 24px',
+    minWidth: 0,
+    borderLeft: '1px solid var(--border)'
   }
 };
