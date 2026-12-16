@@ -1,6 +1,10 @@
-/// <reference types="@homeerp/api" />
-import '@homeerp/api';
-import { Module } from '@homeerp/api';
+import type { FastifyInstance } from 'fastify';
+interface ModuleContext { env: any }
+export interface Module {
+  name: string;
+  version: string;
+  register: (app: FastifyInstance, ctx: ModuleContext) => Promise<void>;
+}
 import { receiptRoutes } from './routes/receipts';
 
 export const receiptsModule: Module = {
@@ -11,5 +15,3 @@ export const receiptsModule: Module = {
   }
 };
 
-import { registerModule } from '@homeerp/api';
-registerModule(receiptsModule);

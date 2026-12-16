@@ -11,10 +11,16 @@ export interface ModuleContext {
   env: Env;
 }
 
-const modules: Module[] = [];
+// Use globalThis as the registry so src (tsx) and dist (compiled) share one
+// instance regardless of which module graph loaded this file.
+const REGISTRY_KEY = Symbol.for('homeerp.moduleRegistry');
+const g = globalThis as any;
+if (!g[REGISTRY_KEY]) g[REGISTRY_KEY] = [] as Module[];
+const modules: Module[] = g[REGISTRY_KEY];
 
 export function registerModule(module: Module) {
-  modules.push(module);
+  if (!module || !module.name) return; // defensive: ignore undefined imports
+  if (!modules.some(m => m.name === module.name)) modules.push(module);
 }
 
 export async function registerModules(app: FastifyInstance) {
