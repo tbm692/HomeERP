@@ -63,14 +63,14 @@ export function Layout() {
       {/* Slim top bar */}
       <header style={styles.topbar}>
         <div style={styles.topbarLeft}>
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          <NavLink
+            to="/"
+            onClick={() => setMobileMenuOpen(false)}
             style={styles.menuButton}
-            aria-expanded={mobileMenuOpen}
-            aria-label={t('nav.toggleMenu')}
+            aria-label={t('nav.menu')}
           >
             <span>{t('nav.menu')}</span>
-          </button>
+          </NavLink>
           <span style={styles.logo}>{t('app.name')}</span>
         </div>
         <div style={styles.topbarRight}>
