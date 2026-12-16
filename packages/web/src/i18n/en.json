@@ -111,7 +111,10 @@
     "apiDesc2": "Use scoped keys with permissions like purchases:write, stock:read, etc.",
     "apiKeyManagement": "API key management is handled in the API keys section above.",
     "apiScopeDesc": "Typical scopes: purchases:write, stock:write, catalog:read, admin:read",
-    "apiExamples": "Examples: Alexa: homeerp/shopping/# plus OpenClaw agent X-API-Key header with scopes plus Custom IoT any topic under homeerp"
+    "apiExamples": "Examples: Alexa: homeerp/shopping/# plus OpenClaw agent X-API-Key header with scopes plus Custom IoT any topic under homeerp",
+    "nav.menu": "Menu",
+    "nav.connection": "Connect",
+    "nav.connect": "Connect"
   },
   "common": {
     "save": "Save",
