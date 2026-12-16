@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, text, timestamp, boolean, integer, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, text, timestamp, boolean, integer, index, uniqueIndex, numeric, AnyPgTable } from 'drizzle-orm/pg-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { users } from './users';
@@ -11,7 +11,7 @@ export const units = pgTable(
     name: varchar('name', { length: 50 }).notNull(),
     symbol: varchar('symbol', { length: 10 }).notNull(),
     description: text('description'),
-    baseUnitId: uuid('base_unit_id').references(() => units.id, { onDelete: 'set null' }),
+    baseUnitId: uuid('base_unit_id').references((): AnyPgTable => units, { onDelete: 'set null' }),
     conversionFactor: numeric('conversion_factor', { precision: 15, scale: 6 }).default('1'),
     isBaseUnit: boolean('is_base_unit').default(false).notNull(),
     isActive: boolean('is_active').default(true).notNull(),
