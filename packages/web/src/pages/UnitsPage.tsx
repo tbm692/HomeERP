@@ -4,8 +4,10 @@ import { api } from '../lib/api';
 import type { Unit } from '../types/api';
 import { UnitFormModal } from '../components/UnitFormModal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { useI18n } from '../hooks/useI18n';
 
 export function UnitsPage() {
+  const { t } = useI18n();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
@@ -55,7 +57,7 @@ export function UnitsPage() {
       </div>
 
       {isLoading ? (
-        <div style={styles.loading}>Lädt...</div>
+        <div style={styles.loading}>{t('common.loading')}</div>
       ) : (
         <>
           <div style={styles.tableContainer}>

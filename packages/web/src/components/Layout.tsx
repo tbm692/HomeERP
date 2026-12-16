@@ -1,11 +1,13 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
+import { useI18n } from '../hooks/useI18n';
 import { useState } from 'react';
 
 export function Layout() {
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -15,12 +17,12 @@ export function Layout() {
   };
 
   const navigation = [
-    { path: '/', label: 'Dashboard', icon: '📊' },
-    { path: '/products', label: 'Produkte', icon: '📦' },
-    { path: '/categories', label: 'Kategorien', icon: '🏷️' },
-    { path: '/units', label: 'Einheiten', icon: '📏' },
-    { path: '/stores', label: 'Geschäfte', icon: '🏪' },
-    { path: '/settings', label: 'Einstellungen', icon: '⚙️' }
+    { path: '/', label: t('nav.dashboard'), icon: '📊' },
+    { path: '/products', label: t('nav.products'), icon: '📦' },
+    { path: '/categories', label: t('nav.categories'), icon: '🏷️' },
+    { path: '/units', label: t('nav.units'), icon: '📏' },
+    { path: '/stores', label: t('nav.stores'), icon: '🏪' },
+    { path: '/settings', label: t('nav.settings'), icon: '⚙️' }
   ];
 
   return (
@@ -44,7 +46,7 @@ export function Layout() {
       <header style={styles.header}>
         <div style={styles.headerLeft}>
           <h1 style={styles.logo}>HomeERP</h1>
-          <nav className="homeerp-nav" style={styles.nav} aria-label="Hauptnavigation">
+          <nav className="homeerp-nav" style={styles.nav} aria-label={t('nav.toggleMenu')}>
             {navigation.map(item => (
               <NavLink
                 key={item.path}
@@ -64,15 +66,15 @@ export function Layout() {
           <button
             onClick={toggle}
             style={styles.themeButton}
-            aria-label="Farbschema wechseln"
-            title={theme === 'dark' ? 'Zum hellen Modus wechseln' : 'Zum dunklen Modus wechseln'}
+            aria-label={t('nav.toggleTheme')}
+            title={t('nav.toggleTheme')}
           >
             {theme === 'dark' ? '☀️' : '🌙'}
           </button>
           <div style={styles.userMenu}>
             <span style={styles.userName}>{user?.name}</span>
             <button onClick={handleLogout} style={styles.logoutButton}>
-              Abmelden
+              {t('nav.logout')}
             </button>
           </div>
           <button
@@ -80,7 +82,7 @@ export function Layout() {
             className="homeerp-mobile-menu-button"
             style={styles.mobileMenuButton}
             aria-expanded={mobileMenuOpen}
-            aria-label="Menü umschalten"
+            aria-label={t('nav.toggleMenu')}
           >
             ☰
           </button>

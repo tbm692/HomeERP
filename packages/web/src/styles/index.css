@@ -52,6 +52,17 @@
   padding: 0;
 }
 
+/* Compact mode: tighter lists and smaller fonts */
+[data-compact="true"] table {
+  font-size: 0.82rem;
+}
+[data-compact="true"] td, [data-compact="true"] th {
+  padding: 4px 8px !important;
+}
+[data-compact="true"] main {
+  padding: 12px !important;
+}
+
 html, body, #root {
   height: 100%;
 }
