@@ -4,7 +4,12 @@
     "outDir": "dist",
     "rootDir": "src",
     "composite": true,
-    "baseUrl": ".."
+    "baseUrl": "..",
+    "paths": {
+      "@homeerp/db-postgres": [
+        "../db-postgres/dist/index.d.ts"
+      ]
+    }
   },
   "include": [
     "src/**/*"
