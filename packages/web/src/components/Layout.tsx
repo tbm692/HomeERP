@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
 import { useI18n } from '../hooks/useI18n';
 import { useState } from 'react';
+import { InfoBox } from '../components/InfoBox';
 
 export function Layout() {
   const { user, logout } = useAuth();
@@ -12,6 +13,7 @@ export function Layout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   // Which groups are expanded (collapsed by default)
   const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
+  const [showConnectModal, setShowConnectModal] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -71,6 +73,9 @@ export function Layout() {
             {theme === 'dark' ? '○' : '●'}
           </button>
           <span style={styles.userName}>{user?.name}</span>
+          <button onClick={() => setShowConnectModal(true)} style={styles.textButton}>
+            {t('nav.connect')}
+          </button>
           <button onClick={handleLogout} style={styles.textButton}>{t('nav.logout')}</button>
         </div>
       </header>
@@ -149,6 +154,46 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
+
+      {/* Connect modal */}
+      {showConnectModal && (
+        <div style={styles.connectModalOverlay} onClick={() => setShowConnectModal(false)}>
+          <div style={styles.connectModal} onClick={e => e.stopPropagation()}>
+            <div style={styles.connectModalHeader}>
+              <h2 style={styles.connectModalTitle}>{t('settings.connections')}</h2>
+              <button onClick={() => setShowConnectModal(false)} style={styles.connectModalClose}>×</button>
+            </div>
+            <div style={styles.connectModalContent}>
+              <InfoBox
+                title={t('settings.alexaTutorialTitle')}
+                text={t('settings.alexaTutorialText')}
+                kind="info"
+              />
+              <div style={{ margin: '16px 0', color: 'var(--text-dim)' }}>
+                <p>{t('settings.mqttBroker')}</p>
+                <input type="text" value="mqtt://localhost:1883" onChange={() => {}} style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.9rem' }} readOnly />
+              </div>
+              <div style={{ margin: '16px 0', color: 'var(--text-dim)' }}>
+                <p>{t('settings.mqttTopic')}</p>
+                <input type="text" value="homeerp/shopping/#" onChange={() => {}} style={{ width: '100%', padding: '8px 12px', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.9rem' }} readOnly />
+              </div>
+              <div style={{ margin: '16px 0' }}>
+                <label style={{ display: 'block', marginBottom: '8px' }}>{t('settings.alexaEnabled')}</label>
+                <label style={styles.switch}>
+                  <input type="checkbox" readOnly />
+                  <span style={{ backgroundColor: 'var(--border)' }}>
+                    <span style={{ transform: 'translateX(2px)' }} />
+                  </span>
+                </label>
+              </div>
+              <div style={{ display: 'flex', gap: '12px', marginTop: '24px' }}>
+                <button onClick={() => setShowConnectModal(false)} style={{ padding: '8px 16px', border: '1px solid var(--border)', borderRadius: '6px', backgroundColor: 'var(--bg-elev)', color: 'var(--text)', cursor: 'pointer' }}>Cancel</button>
+                <button style={{ padding: '8px 16px', border: 'none', borderRadius: '6px', backgroundColor: 'var(--accent)', color: 'var(--bg-elev)', cursor: 'pointer', fontWeight: 500 }}>{t('settings.save')}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <style>{`
         @media (max-width: 768px) {
@@ -321,5 +366,48 @@ const styles: Record<string, React.CSSProperties> = {
     padding: '20px 24px',
     minWidth: 0,
     borderLeft: '1px solid var(--border)'
+  },
+  // Connect modal styles
+  connectModalOverlay: {
+    position: 'fixed',
+    inset: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1000
+  },
+  connectModal: {
+    backgroundColor: 'var(--bg-elev)',
+    borderRadius: '12px',
+    width: '90%',
+    maxWidth: '400px',
+    boxShadow: '0 8px 32px var(--shadow)',
+    overflow: 'hidden',
+    animation: 'modalIn 0.3s ease-out'
+  },
+  connectModalHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: '20px 24px',
+    borderBottom: '1px solid var(--border)',
+  },
+  connectModalTitle: {
+    margin: 0,
+    fontSize: '1.25rem',
+    fontWeight: 600,
+    color: 'var(--text)'
+  },
+  connectModalClose: {
+    background: 'none',
+    border: 'none',
+    fontSize: '1.5rem',
+    cursor: 'pointer',
+    color: 'var(--text-faint)',
+    padding: '0 8px'
+  },
+  connectModalContent: {
+    padding: '24px'
   }
 };

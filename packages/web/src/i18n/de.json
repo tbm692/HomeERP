@@ -1,5 +1,8 @@
 {
-  "app": { "name": "HomeERP", "loading": "Lädt..." },
+  "app": {
+    "name": "HomeERP",
+    "loading": "Lädt..."
+  },
   "nav": {
     "dashboard": "Dashboard",
     "wms": "WMS",
@@ -93,7 +96,22 @@
     "understood": "Verstanden",
     "deleteKeyTitle": "API-Schlüssel löschen",
     "deleteKeyMessage": "„{{name}}“ wirklich löschen?",
-    "close": "Schließen"
+    "close": "Schließen",
+    "connections": "Verbindungen",
+    "connectionsHint": "Stellen Sie externe Systemintegrationen fur Ihr HomeERP ein.",
+    "alexaTitle": "Alexa / MQTT",
+    "alexaDesc": "Alexa für Sprachbefehle verbinden.",
+    "alexaTutorialTitle": "Alexa-Anleitung",
+    "alexaTutorialText": "1. MQTT in Einstellungen zu Verbindungen aktivieren. 2. Broker konfigurieren (z. B. mqtt://localhost:1883). 3. Alexa veröffentlicht auf homeerp/shopping/# mit Payload { \"item\": \"xyz\", \"quantity\": 1 }. 4. Ihr HomeERP-Backend abonniert und erstellt einen Einkaufsbeleg.",
+    "mqttBroker": "MQTT-Broker",
+    "mqttTopic": "Abonnement-Thema",
+    "alexaEnabled": "Alexa-Integration aktivieren",
+    "apiTitle": "API-Verbindungen",
+    "apiDesc": "API-Schlüssel für den Zugriff externer Systeme verwalten.",
+    "apiDesc2": "Verwenden Sie abgegrenzte Keys mit Berechtigungen wie purchases:write, stock:read usw.",
+    "apiKeyManagement": "Die API-Schlüsselverwaltung erfolgt oben im Abschnitt API-Schlüssel.",
+    "apiScopeDesc": "Typische Berechtigungen: purchases:write, stock:write, catalog:read, admin:read",
+    "apiExamples": "Beispiele: Alexa: homeerp/shopping/# plus OpenClaw-Agent X-API-Key-Header mit Scopes plus Benutzerdefiniertes IoT jedes Topic unter homeerp"
   },
   "common": {
     "save": "Speichern",
@@ -113,9 +131,17 @@
   "products": {
     "title": "Produkte",
     "new": "+ Neues Produkt",
-    "name": "Name", "sku": "SKU", "barcode": "Barcode", "category": "Kategorie",
-    "unit": "Einheit", "status": "Status", "minStock": "Min. Bestand", "actions": "Aktionen",
-    "edit": "Bearbeiten", "delete": "Löschen", "deleteTitle": "Produkt löschen",
+    "name": "Name",
+    "sku": "SKU",
+    "barcode": "Barcode",
+    "category": "Kategorie",
+    "unit": "Einheit",
+    "status": "Status",
+    "minStock": "Min. Bestand",
+    "actions": "Aktionen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "deleteTitle": "Produkt löschen",
     "deleteMessage": "„{{name}}“ wirklich löschen?"
   },
   "dashboard": {

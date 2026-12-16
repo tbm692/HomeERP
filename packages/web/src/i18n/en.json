@@ -1,5 +1,8 @@
 {
-  "app": { "name": "HomeERP", "loading": "Loading..." },
+  "app": {
+    "name": "HomeERP",
+    "loading": "Loading..."
+  },
   "nav": {
     "dashboard": "Dashboard",
     "wms": "WMS",
@@ -93,7 +96,22 @@
     "understood": "Got it",
     "deleteKeyTitle": "Delete API key",
     "deleteKeyMessage": "Really delete \"{{name}}\"?",
-    "close": "Close"
+    "close": "Close",
+    "connections": "Connections",
+    "connectionsHint": "Set up external system integrations for your HomeERP.",
+    "alexaTitle": "Alexa / MQTT",
+    "alexaDesc": "Connect Alexa for voice commands.",
+    "alexaTutorialTitle": "Alexa Tutorial",
+    "alexaTutorialText": "1. Enable MQTT in Settings to Connections. 2. Configure your broker (e.g. mqtt://localhost:1883). 3. Alexa publishes to homeerp/shopping/# with payload { \"item\": \"xyz\", \"quantity\": 1 }. 4. Your HomeERP backend subscribes and creates a purchase record.",
+    "mqttBroker": "MQTT Broker",
+    "mqttTopic": "Subscription Topic",
+    "alexaEnabled": "Enable Alexa integration",
+    "apiTitle": "API Connections",
+    "apiDesc": "Manage API keys for external system access.",
+    "apiDesc2": "Use scoped keys with permissions like purchases:write, stock:read, etc.",
+    "apiKeyManagement": "API key management is handled in the API keys section above.",
+    "apiScopeDesc": "Typical scopes: purchases:write, stock:write, catalog:read, admin:read",
+    "apiExamples": "Examples: Alexa: homeerp/shopping/# plus OpenClaw agent X-API-Key header with scopes plus Custom IoT any topic under homeerp"
   },
   "common": {
     "save": "Save",
@@ -113,9 +131,17 @@
   "products": {
     "title": "Products",
     "new": "+ New product",
-    "name": "Name", "sku": "SKU", "barcode": "Barcode", "category": "Category",
-    "unit": "Unit", "status": "Status", "minStock": "Min. stock", "actions": "Actions",
-    "edit": "Edit", "delete": "Delete", "deleteTitle": "Delete product",
+    "name": "Name",
+    "sku": "SKU",
+    "barcode": "Barcode",
+    "category": "Category",
+    "unit": "Unit",
+    "status": "Status",
+    "minStock": "Min. stock",
+    "actions": "Actions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteTitle": "Delete product",
     "deleteMessage": "Really delete \"{{name}}\"?"
   },
   "dashboard": {
