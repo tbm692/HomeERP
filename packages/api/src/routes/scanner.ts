@@ -161,8 +161,8 @@ async function ensureDevSchema() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )`);
 
-  const [admin] = await pgPool.query('SELECT id FROM users WHERE email = $1 LIMIT 1', [adminEmail]);
-  const createdBy = admin.rows[0]?.id ?? randomUUID();
+  const adminResult = await pgPool.query('SELECT id FROM users WHERE email = $1 LIMIT 1', [adminEmail]);
+  const createdBy = adminResult.rows[0]?.id ?? randomUUID();
 
   await pgPool.query(
     `INSERT INTO locations (id, code, name, type, is_active, is_default, created_by, created_at, updated_at)
@@ -238,7 +238,7 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
     const targetUnitId = unitId ?? defaultUnitId;
 
     // 1. Local product lookup
-    const [existing] = await pgPool.query(
+    const existingResult = await pgPool.query(
       'SELECT id, name FROM products WHERE barcode = $1 LIMIT 1',
       [barcode]
     );
@@ -247,16 +247,16 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
     let productCreated = false;
     let productName: string;
 
-    if (existing.rows[0]) {
-      productId = existing.rows[0].id;
-      productName = existing.rows[0].name;
+    if (existingResult.rows[0]) {
+      productId = existingResult.rows[0].id;
+      productName = existingResult.rows[0].name;
     } else {
       // 2. Enrich via Open Food Facts
       const enriched = await lookupOpenFoodFacts(barcode);
       productName = enriched?.name ?? `Produkt ${barcode}`;
 
       // 3. Create product
-      const [inserted] = await pgPool.query(
+      const productInsertResult = await pgPool.query(
         `INSERT INTO products (id, barcode, name, category_id, unit_id, metadata, created_by, updated_by, created_at, updated_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $7, NOW(), NOW())
          RETURNING id, barcode, name`,
@@ -270,37 +270,37 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
           } : { source: 'manual' }),
           authUser.id]
       );
-      productId = inserted.rows[0].id;
+      productId = productInsertResult.rows[0].id;
       productCreated = true;
     }
 
     // 4. Book into stock at the target location (upsert: increment if exists)
-    const [stockRow] = await pgPool.query(
+    const stockResult = await pgPool.query(
       'SELECT id, quantity FROM stock WHERE product_id = $1 AND location_id = $2 LIMIT 1',
       [productId, targetLocationId]
     );
 
-    const newQty = (parseFloat(stockRow.rows[0]?.quantity ?? '0') + parseFloat(quantity)).toFixed(3);
+    const newQty = (parseFloat(stockResult.rows[0]?.quantity ?? '0') + parseFloat(quantity)).toFixed(3);
     let stockId: string;
 
-    if (stockRow.rows[0]) {
+    if (stockResult.rows[0]) {
       await pgPool.query(
         'UPDATE stock SET quantity = $1, available_quantity = $1, updated_at = NOW() WHERE id = $2',
-        [newQty, stockRow.rows[0].id]
+        [newQty, stockResult.rows[0].id]
       );
-      stockId = stockRow.rows[0].id;
+      stockId = stockResult.rows[0].id;
     } else {
-      const [inserted] = await pgPool.query(
+      const stockInsertResult = await pgPool.query(
         `INSERT INTO stock (id, product_id, location_id, unit_id, quantity, reserved_quantity, available_quantity, status, created_at, updated_at)
          VALUES ($1, $2, $3, $4, '0', '0', 'available', NOW(), NOW())
          RETURNING id`,
         [randomUUID(), productId, targetLocationId, targetUnitId, newQty]
       );
-      stockId = inserted.rows[0].id;
+      stockId = stockInsertResult.rows[0].id;
     }
 
     // 5. Record movement
-    const [movement] = await pgPool.query(
+    const movementResult = await pgPool.query(
       `INSERT INTO stock_movements (id, movement_number, type, reason, product_id, to_location_id, unit_id, quantity, notes, created_by, created_at)
        VALUES ($1, $2, 'receipt', 'purchase', $3, $4, $5, $6, $7, $8, NOW())
        RETURNING id, type, reason, quantity`,
@@ -321,10 +321,10 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
         quantity: newQty
       },
       movement: {
-        id: movement.rows[0].id,
-        type: movement.rows[0].type,
-        reason: movement.rows[0].reason,
-        quantity: movement.rows[0].quantity
+        id: movementResult.rows[0].id,
+        type: movementResult.rows[0].type,
+        reason: movementResult.rows[0].reason,
+        quantity: movementResult.rows[0].quantity
       }
     };
   });
