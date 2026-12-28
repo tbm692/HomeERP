@@ -11,7 +11,10 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml* ./
 COPY packages/db-postgres/package.json packages/db-postgres/
 COPY packages/api/package.json packages/api/
 COPY packages/modules/admin/package.json packages/modules/admin/
+COPY packages/modules/alerts/package.json packages/modules/alerts/
 COPY packages/modules/catalog/package.json packages/modules/catalog/
+COPY packages/modules/receipts/package.json packages/modules/receipts/
+COPY packages/modules/stock/package.json packages/modules/stock/
 COPY packages/web/package.json packages/web/
 RUN pnpm install
 
