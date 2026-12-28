@@ -18,7 +18,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refresh = async () => {
     try {
-      const response = await api.get('/v1/auth/me');
+      const response = await api.get('/auth/me');
       setUser(response.data);
     } catch {
       setUser(null);
@@ -28,12 +28,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const login = async (email: string, password: string) => {
-    await api.post('/v1/auth/login', { email, password });
+    await api.post('/auth/login', { email, password });
     await refresh();
   };
 
   const logout = async () => {
-    await api.post('/v1/auth/logout');
+    await api.post('/auth/logout');
     setUser(null);
   };
 

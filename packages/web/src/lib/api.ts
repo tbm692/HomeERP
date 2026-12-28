@@ -18,7 +18,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry && !isAuthCall) {
       originalRequest._retry = true;
       try {
-        await api.post('/v1/auth/refresh');
+        await api.post('/auth/refresh');
         return api(originalRequest);
       } catch {
         // session expired — let the app handle redirect via useAuth state
