@@ -326,7 +326,7 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
         id: movementResult.rows[0].id,
         type: movementResult.rows[0].type,
         reason: movementResult.rows[0].reason,
-        quantity: movementResult.rows[0].quantity
+        quantity: String(movementResult.rows[0].quantity)
       }
     };
   });
