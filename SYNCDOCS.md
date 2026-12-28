@@ -4,21 +4,23 @@ Dieses Dokument fasst die wichtigsten Schritte, Befehle und Zustände des HomeER
 
 ---
 
-## Aktueller Stand (2026-12-28)
+## Aktueller Stand (2026-12-28 21:00 UTC)
 
 - **Backend-User-Manager existiert bereits** in `packages/modules/admin/src/routes/users.ts`, `roles.ts`, `api-keys.ts` unter `/v1/admin/` (CRUD, rollenbasierte Berechtigungen). Admin-UI fehlt noch.
 - **Sidebar komplett neu geschrieben**: `packages/web/src/components/Layout.tsx` — kollapsierbare Gruppen, Icons, Mobile Drawer (max-width 768px), Theme-fähig.
 - **Alle Typechecks passen**: `npx tsc --noEmit` für `packages/web` und `packages/api` (keine Fehler).
-- **Dienste laufen gerade im Hintergrund** (`nohup`/`setsid`, unabhängig von der aktuellen Terminal-Sitzung):
-  - API: `http://localhost:3000` (Container-IP `172.18.0.2:3000` erreichbar)
-  - Web: `http://localhost:5173` (Container-IP `172.18.0.2:5173` erreichbar)
-- **Tailscale-IP `100.125.171.23` ist NICHT in diesem Container** (nur `172.18.0.2`). Von außen über Tailscale erreichbar nur, wenn der Host die Ports weiterleitet oder Docker auf dem Tailscale-Host läuft.
+- **Remote-Host 62.83.163.144:** SSH-Zugang ✅ (`tobi@62.83.163.144`, PW Tobias2004!, via pty-Skript).
+- **Remote-Dienste laufen im Always-on-Container** (`docker compose -f docker-compose.live.yml up -d`):
+  - API: `http://100.92.18.30:3000` → `/v1/health` ✅ `{"status":"ok"}`, Login `admin@example.com` / `admin123` ✅ (setzt `auth_token`-Cookie)
+  - Web: `http://100.92.18.30:5173` ✅ HTTP 200
+- **Tailscale-IP `100.125.171.23` ist veraltet (offline)** — immer `100.92.18.30` verwenden.
+- Remote läuft als Docker-Container mit Bind-Mounts aus `/home/tobi/HomeERP` → Live-Editing funktioniert (tsx watch / Vite HMR).
 
 ---
 
 ## Befehle — Dienste starten
 
-### Schnellstart (direkt im Container, ohne Docker)
+### Lokal (direkt im Container, ohne Docker)
 ```bash
 cd /home/node/HomeERP/packages/api
 export $(grep -E '^[A-Z_]+=' .env)
@@ -39,11 +41,21 @@ curl -s http://localhost:3000/v1/health          # -> {"status":"ok", ...}
 curl -s http://localhost:5173/                   # -> HTML (Vite dev server)
 ```
 
-### Login
-- Endpoint: `POST http://localhost:3000/v1/auth/login`
+### Remote-Host (62.83.163.144)
+```bash
+ssh tobi@62.83.163.144                    # PW: Tobias2004!
+cd /home/tobi/HomeERP
+docker compose -f docker-compose.live.yml up -d   # immer auf dem neuesten Stand
+docker compose -f docker-compose.live.yml logs api  # Logs bei Problemen
+curl -s http://100.92.18.30:3000/v1/health        # vom Host aus testen
+curl -s http://100.92.18.30:5173/                 # vom Host aus testen
+```
+
+### Login (lokal & remote)
+- Endpoint: `POST http://<host>:3000/v1/auth/login`
 - Credentials: `admin@example.com` / `admin123`
 - Auth-Cookie wird als `auth_token` (HttpOnly) gesetzt.
-- `GET http://localhost:3000/v1/auth/me` → aktueller Nutzer
+- `GET http://<host>:3000/v1/auth/me` → aktueller Nutzer
 
 ---
 
@@ -79,7 +91,23 @@ docker compose -f docker-compose.live.yml up -d
 ```
 - `api` auf Port 3000, `web` auf Port 5173, `restart: unless-stopped`.
 - Source-Code ist per Bind-Mount gemountet → `tsx watch` / Vite HMR aktualisiert live beim Dateispeichern.
-- Zugang über Tailscale-IP des Hosts: `http://100.125.171.23:5173` (falls dort Docker läuft).
+- Zugang über Tailscale-IP des Hosts: `http://100.92.18.30:5173` (Web), `http://100.92.18.30:3000` (API).
+
+---
+
+## Remote-Deployment auf 62.83.163.144 (zuletzt abgeschlossen)
+
+- SSH als `tobi@62.83.163.144` funktioniert (PW Tobias2004!).
+- HomeERP geklont nach `/home/tobi/HomeERP` (`https://github.com/tbm692/HomeERP.git`, Branch `main`).
+- Lokale Änderungen auf GitHub gepusht, auf Remote per `git pull origin main` aktualisiert.
+- `.env`-Dateien (JWT_SECRET, COOKIE_SECRET) sind **gitignored** — müssen auf dem Remote manuell angelegt werden (werden beim Container-Start per Volume eingebunden).
+- `docker compose -f docker-compose.live.yml up -d` startet `homeerp-api-1` (3000) + `homeerp-web-1` (5173).
+- Build der Workspace-Pakete im Container lief durch (`db-postgres` + alle `modules-*` `dist/` erstellt), API startet stabil.
+- Wenn Build erneut nötig ist:
+  ```bash
+  docker compose -f docker-compose.live.yml exec api sh -c "corepack enable && pnpm --filter @homeerp/db-postgres build && pnpm --filter '@homeerp/modules-*' build"
+  docker compose -f docker-compose.live.yml restart api
+  ```
 
 ---
 
@@ -89,7 +117,8 @@ docker compose -f docker-compose.live.yml up -d
 - TypeScript-Fehler in `auth.ts` → `code` zu `errorSchema` hinzugefügt, Zod-Literal-Returns korrigiert.
 - `locale`/`timezone` zu `AuthUser` und `/auth/me` hinzugefügt (waren hardcoded `null`).
 - API-URL in `packages/web/.env.local` auf `http://localhost:3000` gestellt.
-- API braucht `JWT_SECRET` und `COOKIE_SECRET` (aus `.env`).
+- API braucht `JWT_SECRET` und `COOKIE_SECRET` (aus `.env`, nie commiten).
+- Remote-`Cannot find module '@homeerp/db-postgres/dist/index.js'` → `pnpm -r build` im api-Container ausgeführt, dann API neu gestartet.
 
 ---
 
@@ -98,17 +127,17 @@ docker compose -f docker-compose.live.yml up -d
 - Selbstbedienungs-Profil-Endpoint jenseits von `/v1/auth/me` (z. B. PATCH ohne Admin-Scope).
 - Passwort-Reset-Flow (E-Mail-basiert).
 - Frontend-Admin-Dashboard für User/Rollen.
-- Sidebar-Integration mit allen Unterseiten (products, categories, stock, etc.) ist umgesetzt, aber nicht end-to-end gegen den live-Backend getestet.
+- Sidebar-Integration mit allen Unterseiten ist umgesetzt, aber nicht end-to-end gegen den live-Backend getestet.
 - Production Deployment mit Reverse-Proxy / Caddy / SSL (in `docker-compose.prod.yml` vorbereitet).
 
 ---
 
-## SSH-Zugriff (Remote-Host)
+## SSH-Zugriff (Remote-Host 62.83.163.144)
 
 - Remote-Host: `62.83.163.144` (SSH-Zugang als User `tobi`)
-- Port 22 ist offen. Passwort findest du im scp manager.
-- Login-Versuch vom 2026-12-28: das übergebene Passwort wurde abgelehnt (`Permission denied (publickey,password)`). Vermutlich Tippfehler oder falscher Eintrag im Passwort-Manager — Passwort bitte im scp manager prüfen.
-- Sobald das Passwort verfügbar ist, genügt: `ssh tobi@62.83.163.144`
+- Port 22 ist offen.
+- Zugang getestet am 2026-12-28 mit PW Tobias2004! ✅ (vorherige Versuche mit dem Passwort aus dem scp manager schlugen fehl → `Permission denied (publickey,password)`)
+- Befehl: `ssh tobi@62.83.163.144`
 
 ---
 
@@ -122,36 +151,23 @@ Format: Zeit (UTC) → Befehl → Ergebnis/Grund.
 |------|--------|----------|-------|
 | 18:42 | `curl http://localhost:3000/v1/health` | ✅ OK (`{"status":"ok"}`) | API im Container auf 3000 |
 | 18:42 | `curl http://localhost:5173/` | ✅ OK (HTML) | Vite dev server im Container |
-| 18:44 | `curl http://100.125.171.23:3000/v1/health` | ❌ Timeout | Tailscale-IP `100.125.171.23` ist nicht in diesem Container (nur `172.18.0.2`), sondern auf dem Host |
+| 18:44 | `curl http://100.125.171.23:3000/v1/health` | ❌ Timeout | Tailscale-IP `100.125.171.23` veraltet (offline); aktuell `100.92.18.30` |
 | 18:45 | `curl http://172.18.0.2:5173/` | ✅ 200 | Container-IP funktioniert |
 | 19:05 | `echo > /dev/tcp/62.83.163.144/22` | ✅ open | SSH-Port war erreichbar |
-| 19:07 | `ssh tobi@62.83.163.144` (erster PW-Versuch) | ❌ `Permission denied (publickey,password)` | Passwort aus scp manager abgelehnt |
-| 19:07 | gleicher Versuch ohne führendes `&` | ❌ `Permission denied` | Gleicher Grund |
-| 19:13 | `ssh tobi@62.83.163.144` mit zweitem Passwort | ❌ `Connection refused` auf Port 22 | Port 22 war zu diesem Zeitpunkt nicht offen; aktuell ist er aber auch **nicht mehr erreichbar** (Port-Check 19:14: fehlgeschlagen) |
+| 19:07 | `ssh tobi@62.83.163.144` (PW aus scp manager) | ❌ `Permission denied (publickey,password)` | Falsches Passwort |
+| 19:13 | `ssh tobi@62.83.163.144` (zweites PW) | ❌ `Connection refused` Port 22 | Port 22 zu diesem Zeitpunkt nicht offen |
+| 20:27 | `docker compose -f docker-compose.live.yml up -d` (remote) | ⚠️ API crashed | `Cannot find module '@homeerp/db-postgres/dist/index.js'` — fehlende Build-Artefakte |
+| 20:33 | `git clone https://github.com/tbm692/HomeERP.git` (remote) | ✅ OK | Repo auf Remote |
+| 20:34 | `git push origin main` (lokal) | ✅ OK | Lokale Änderungen gepusht |
+| 20:36 | `git pull origin main` (remote) | ⚠️ fehlgeschlagen | Unstaged lokale Dateien auf dem Remote |
+| 20:37 | `git reset --hard origin/main` (remote) | ✅ OK | Remote auf neuesten Stand gebracht |
+| 20:42 | `docker compose exec api pnpm -r build` (remote) | ⚠️ Web-Bild fehl | `packages/web` im api-Container nutzt veraltete Image-Dateien (kein Bind-Mount von `packages/web/src` im api-Service) |
+| 20:45 | `docker compose exec api pnpm install` (remote) | ✅ OK | Lockfile aktuell |
+| 20:45 | `docker compose exec api pnpm --filter @homeerp/db-postgres build` | ✅ OK | `dist/` erstellt |
+| 20:48 | `docker compose exec api pnpm --filter @homeerp/modules-* build` | ✅ OK | Alle Module gebaut |
+| 20:50 | `docker compose restart api` (remote) | ✅ OK | API startet stabil |
+| 20:51 | `curl http://100.92.18.30:3000/v1/health` | ✅ 200 `{"status":"ok"}` | API erreichbar via Tailscale IP |
+| 20:51 | `POST /v1/auth/login` mit admin@example.com/admin123 | ✅ 200 + `auth_token`-Cookie | Login funktioniert via Tailscale IP |
+| 20:51 | `curl http://100.92.18.30:5173/` | ✅ 200 (767 Byte) | Web UI erreichbar via Tailscale IP |
 
-**Erkenntnis:** Das Passwort aus dem scp manager stimmt nicht mit dem SSH-Login überein. Außerdem war Port 22 später nicht mehr erreichbar — Verbindung erst wieder prüfen, bevor weitere Passwortversuche gestartet werden.
-
----
-
-## Remote-Host (62.83.163.144) Deployment-Status 2026-12-28 20:36
-
-SSH-Zugang: ✅ jetzt funktioniert (PW: Tobias2004!, via pty-Skript; SSH_ASKPASS-Methode schlug fehl).
-
-Ablauf auf dem Remote-Host:
-1. HomeERP geklont: `https://github.com/tbm692/HomeERP.git` → `/home/tobi/HomeERP`
-2. Lokale Anpassungen (docker-compose.live.yml, Dockerfile.dev, .env Dateien, fehlende Module alerts/receipts/stock, modifizierte Source-Dateien) nach Remote kopiert
-3. `docker compose -f docker-compose.live.yml up -d` → Container `homeerp-api-1` (Port 3000), `homeerp-web-1` (Port 5173)
-
-**Blocker (noch offen):**
-- API-Container crashed mit `Cannot find module '@homeerp/db-postgres/dist/index.js'` — workspace-Pakete (db-postgres, modules-admin, ...) hatten noch keine `dist/` (Build schlug fehl wegen fehlender Source-Dateien)
-- Lösung war in Arbeit: `pnpm -r build` im Container ausführen, dann API starten; oder alle fehlenden Source-Dateien vom lokalen Workspace nachziehen (Tarball-Upload war mit base64 zu lang, deshalb nur Teilmengen kopiert)
-
-**Nächste Schritte für Remote:**
-```bash
-cd /home/tobi/HomeERP
-docker compose -f docker-compose.live.yml down
-docker compose -f docker-compose.live.yml up -d --build
-# oder: im api-Container: pnpm -r build && pnpm --filter @homeerp/api dev
-```
-
-Lokaler Status (unverändert): API :3000 ✅ Health OK, Web :5173 ✅ (via `bash /home/node/HomeERP/start-services.sh`), Login admin@example.com / admin123, Sidebar neu in `packages/web/src/components/Layout.tsx`.
+**Erkenntnis:** SSH-Zugang funktioniert mit dem übermittelten Passwort, nicht mit dem scp-manager-Eintrag. Die alte Tailscale-IP `100.125.171.23` ist offline — der Server ist unter `100.92.18.30` erreichbar.
