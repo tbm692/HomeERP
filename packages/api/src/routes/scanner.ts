@@ -282,6 +282,7 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
     );
 
     const newQty = (parseFloat(stockResult.rows[0]?.quantity ?? '0') + parseFloat(quantity)).toFixed(3);
+    const nowISO = new Date().toISOString();
     let stockId: string;
 
     if (stockResult.rows[0]) {
@@ -293,9 +294,9 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
     } else {
       const stockInsertResult = await pgPool.query(
         `INSERT INTO stock (id, product_id, location_id, unit_id, quantity, reserved_quantity, available_quantity, status, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, '0', '0', 'available', NOW(), NOW())
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          RETURNING id`,
-        [randomUUID(), productId, targetLocationId, targetUnitId, newQty]
+        [randomUUID(), productId, targetLocationId, targetUnitId, newQty, '0', '0', 'available', nowISO, nowISO]
       );
       stockId = stockInsertResult.rows[0].id;
     }
