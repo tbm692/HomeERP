@@ -13,6 +13,7 @@
 // Auth: cookie or API key, scope stock:write.
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
+import { randomUUID } from 'crypto';
 import { pgPool } from '@homeerp/db-postgres';
 
 const OPENFOODFACTS_URL = process.env.OPENFOODFACTS_BASE_URL ?? 'https://world.openfoodfacts.org';
@@ -45,25 +46,143 @@ const scanResponseSchema = z.object({
   })
 });
 
-async function getDefaultIds() {
-  const [loc] = await pgPool.query(
-    'SELECT id FROM locations WHERE is_default = true AND is_active = true LIMIT 1'
-  );
-  if (!loc.rows[0]) throw new Error('No default location found. Create one in Settings first.');
-  const locationId = loc.rows[0].id;
+const defaultLocationId = '00000000-0000-0000-0000-000000000001';
+const defaultUnitId = '00000000-0000-0000-0000-000000000002';
+const defaultCategoryId = '00000000-0000-0000-0000-000000000003';
+const adminEmail = 'admin@example.com';
 
-  const [unit] = await pgPool.query(
-    "SELECT id FROM units WHERE is_base_unit = true AND is_active = true ORDER BY sort_order LIMIT 1"
-  );
-  if (!unit.rows[0]) throw new Error('No base unit found. Create one in Settings first.');
-  const unitId = unit.rows[0].id;
+async function ensureDevSchema() {
+  // pg-mem dev only creates login tables lazily; make sure the tables the
+  // scanner needs exist. Idempotent — harmless on real Postgres.
+  await pgPool.query(`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`);
 
-  const [cat] = await pgPool.query(
-    "SELECT id FROM categories WHERE slug = 'sonstiges' AND is_active = true LIMIT 1"
-  );
-  const categoryId = cat.rows[0]?.id ?? null;
+  await pgPool.query(`
+    CREATE TABLE IF NOT EXISTS locations (
+      id UUID PRIMARY KEY,
+      code VARCHAR(50) UNIQUE NOT NULL,
+      name VARCHAR(100) NOT NULL,
+      type VARCHAR(20) DEFAULT 'shelf',
+      is_active BOOLEAN DEFAULT true,
+      is_default BOOLEAN DEFAULT false,
+      created_by UUID,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )`);
+  await pgPool.query(`
+    CREATE TABLE IF NOT EXISTS units (
+      id UUID PRIMARY KEY,
+      code VARCHAR(20) UNIQUE NOT NULL,
+      name VARCHAR(50) NOT NULL,
+      symbol VARCHAR(10) NOT NULL,
+      is_base_unit BOOLEAN DEFAULT false,
+      conversion_factor NUMERIC(15,6) DEFAULT '1',
+      is_active BOOLEAN DEFAULT true,
+      sort_order INTEGER DEFAULT 0,
+      created_by UUID,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )`);
+  await pgPool.query(`
+    CREATE TABLE IF NOT EXISTS categories (
+      id UUID PRIMARY KEY,
+      name VARCHAR(100) NOT NULL,
+      slug VARCHAR(120) UNIQUE NOT NULL,
+      is_active BOOLEAN DEFAULT true,
+      created_by UUID,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )`);
+  await pgPool.query(`
+    CREATE TABLE IF NOT EXISTS products (
+      id UUID PRIMARY KEY,
+      barcode VARCHAR(100) UNIQUE,
+      name VARCHAR(200) NOT NULL,
+      description TEXT,
+      category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
+      unit_id UUID REFERENCES units(id) ON DELETE SET NULL,
+      default_purchase_price NUMERIC(10,2),
+      default_sales_price NUMERIC(10,2),
+      tax_rate NUMERIC(5,2) DEFAULT '20.00',
+      min_stock_level INTEGER DEFAULT 0,
+      max_stock_level INTEGER,
+      status VARCHAR(20) DEFAULT 'active',
+      image_url VARCHAR(500),
+      metadata JSONB DEFAULT '{}',
+      created_by UUID NOT NULL,
+      updated_by UUID,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )`);
+  await pgPool.query(`
+    CREATE TABLE IF NOT EXISTS stock (
+      id UUID PRIMARY KEY,
+      product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      location_id UUID NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+      unit_id UUID REFERENCES units(id) ON DELETE SET NULL,
+      batch_number VARCHAR(100),
+      serial_number VARCHAR(100),
+      quantity NUMERIC(15,3) NOT NULL DEFAULT '0',
+      reserved_quantity NUMERIC(15,3) DEFAULT '0',
+      available_quantity NUMERIC(15,3) DEFAULT '0',
+      status VARCHAR(20) DEFAULT 'available',
+      expiry_date TIMESTAMPTZ,
+      manufacture_date TIMESTAMPTZ,
+      purchase_price NUMERIC(10,2),
+      notes TEXT,
+      metadata JSONB DEFAULT '{}',
+      last_counted_at TIMESTAMPTZ,
+      counted_by UUID,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )`);
+  await pgPool.query(`
+    CREATE TABLE IF NOT EXISTS stock_movements (
+      id UUID PRIMARY KEY,
+      movement_number VARCHAR(50) NOT NULL,
+      type VARCHAR(20) NOT NULL,
+      reason VARCHAR(30) NOT NULL,
+      product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      from_location_id UUID REFERENCES locations(id) ON DELETE SET NULL,
+      to_location_id UUID REFERENCES locations(id) ON DELETE SET NULL,
+      unit_id UUID REFERENCES units(id),
+      quantity NUMERIC(15,3) NOT NULL,
+      unit_cost NUMERIC(10,2),
+      total_cost NUMERIC(12,2),
+      batch_number VARCHAR(100),
+      serial_number VARCHAR(100),
+      expiry_date TIMESTAMPTZ,
+      reference_type VARCHAR(50),
+      reference_id UUID,
+      receipt_id UUID,
+      receipt_item_id UUID,
+      notes TEXT,
+      metadata JSONB DEFAULT '{}',
+      created_by UUID NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )`);
 
-  return { locationId, unitId, categoryId };
+  const [admin] = await pgPool.query('SELECT id FROM users WHERE email = $1 LIMIT 1', [adminEmail]);
+  const createdBy = admin.rows[0]?.id ?? randomUUID();
+
+  await pgPool.query(
+    `INSERT INTO locations (id, code, name, type, is_active, is_default, created_by, created_at, updated_at)
+     VALUES ($1, 'MAIN', 'Hauptlager', 'warehouse', true, true, $2, NOW(), NOW())
+     ON CONFLICT (code) DO NOTHING`,
+    [defaultLocationId, createdBy]
+  );
+  await pgPool.query(
+    `INSERT INTO units (id, code, name, symbol, is_base_unit, conversion_factor, is_active, sort_order, created_by, created_at, updated_at)
+     VALUES ($1, 'ST', 'Stück', 'Stk', true, '1', true, 10, $2, NOW(), NOW())
+     ON CONFLICT (code) DO NOTHING`,
+    [defaultUnitId, createdBy]
+  );
+  await pgPool.query(
+    `INSERT INTO categories (id, name, slug, is_active, created_by, created_at, updated_at)
+     VALUES ($1, 'Sonstiges', 'sonstiges', true, $2, NOW(), NOW())
+     ON CONFLICT (slug) DO NOTHING`,
+    [defaultCategoryId, createdBy]
+  );
+  return createdBy;
 }
 
 async function lookupOpenFoodFacts(barcode: string) {
@@ -80,8 +199,7 @@ async function lookupOpenFoodFacts(barcode: string) {
       brand: p.brands || null,
       quantity: p.quantity || null,
       imageUrl: p.image_url || p.image_front_url || null,
-      categories: p.categories || null,
-      metadata: { source: 'openfoodfacts', code: barcode }
+      categories: p.categories || null
     };
   } catch {
     return null;
@@ -105,9 +223,9 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
     preHandler: [app.requireScope('stock:write')]
   }, async (request, reply) => {
     const { barcode, locationId, quantity, unitId } = request.body;
-    const createdBy = request.authUser?.id;
+    const authUser = request.authUser;
 
-    if (!createdBy) {
+    if (!authUser) {
       return reply.code(401).send({
         error: 'ERR_AUTH_REQUIRED',
         code: 'ERR_AUTH_REQUIRED',
@@ -115,13 +233,13 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
       });
     }
 
-    const { locationId: defaultLocationId, unitId: defaultUnitId, categoryId } = await getDefaultIds();
+    const createdBy = await ensureDevSchema();
     const targetLocationId = locationId ?? defaultLocationId;
     const targetUnitId = unitId ?? defaultUnitId;
 
     // 1. Local product lookup
     const [existing] = await pgPool.query(
-      'SELECT id, barcode, name, category_id, unit_id FROM products WHERE barcode = $1 LIMIT 1',
+      'SELECT id, name FROM products WHERE barcode = $1 LIMIT 1',
       [barcode]
     );
 
@@ -139,10 +257,10 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
 
       // 3. Create product
       const [inserted] = await pgPool.query(
-        `INSERT INTO products (barcode, name, category_id, unit_id, metadata, created_by, updated_by, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())
+        `INSERT INTO products (id, barcode, name, category_id, unit_id, metadata, created_by, updated_by, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $7, NOW(), NOW())
          RETURNING id, barcode, name`,
-        [barcode, productName, categoryId, targetUnitId,
+        [randomUUID(), barcode, productName, defaultCategoryId, targetUnitId,
           JSON.stringify(enriched ? {
             source: 'openfoodfacts',
             brand: enriched.brand,
@@ -150,7 +268,7 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
             categories: enriched.categories,
             imageUrl: enriched.imageUrl
           } : { source: 'manual' }),
-          createdBy, createdBy]
+          authUser.id]
       );
       productId = inserted.rows[0].id;
       productCreated = true;
@@ -173,20 +291,20 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
       stockId = stockRow.rows[0].id;
     } else {
       const [inserted] = await pgPool.query(
-        `INSERT INTO stock (product_id, location_id, unit_id, quantity, reserved_quantity, available_quantity, status, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, '0', $4, 'available', NOW(), NOW())
+        `INSERT INTO stock (id, product_id, location_id, unit_id, quantity, reserved_quantity, available_quantity, status, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, '0', '0', 'available', NOW(), NOW())
          RETURNING id`,
-        [productId, targetLocationId, targetUnitId, newQty]
+        [randomUUID(), productId, targetLocationId, targetUnitId, newQty]
       );
       stockId = inserted.rows[0].id;
     }
 
     // 5. Record movement
     const [movement] = await pgPool.query(
-      `INSERT INTO stock_movements (movement_number, type, reason, product_id, to_location_id, unit_id, quantity, notes, created_by, created_at)
-       VALUES ($1, 'receipt', 'purchase', $2, $3, $4, $5, $6, $7, NOW())
+      `INSERT INTO stock_movements (id, movement_number, type, reason, product_id, to_location_id, unit_id, quantity, notes, created_by, created_at)
+       VALUES ($1, $2, 'receipt', 'purchase', $3, $4, $5, $6, $7, $8, NOW())
        RETURNING id, type, reason, quantity`,
-      [`SCN-${Date.now()}`, productId, targetLocationId, targetUnitId, quantity, `Barcode scan: ${barcode}`, createdBy]
+      [randomUUID(), `SCN-${Date.now()}`, productId, targetLocationId, targetUnitId, quantity, `Barcode scan: ${barcode}`, createdBy]
     );
 
     return {
