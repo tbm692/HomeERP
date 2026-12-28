@@ -38,7 +38,7 @@ services:
     command: sh -c "corepack enable && pnpm --filter @homeerp/web dev -- --host 0.0.0.0"
     environment:
       - NODE_ENV=development
-      - VITE_API_URL=http://localhost:3000
+      - VITE_API_URL=http://100.92.18.30:3000
     ports:
       - "5173:5173"
     volumes:
