@@ -53,99 +53,99 @@ const adminEmail = 'admin@example.com';
 
 async function ensureDevSchema() {
   // pg-mem dev only creates login tables lazily; make sure the tables the
-  // scanner needs exist. Idempotent — harmless on real Postgres.
-  await pgPool.query(`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`);
-
+  // scanner need exist. Minimal column definitions (pg-mem does not support
+  // defaults/constraints in CREATE TABLE yet) — idempotent and harmless on
+  // real Postgres.
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS locations (
       id UUID PRIMARY KEY,
-      code VARCHAR(50) UNIQUE NOT NULL,
-      name VARCHAR(100) NOT NULL,
-      type VARCHAR(20) DEFAULT 'shelf',
-      is_active BOOLEAN DEFAULT true,
-      is_default BOOLEAN DEFAULT false,
+      code VARCHAR(50),
+      name VARCHAR(100),
+      type VARCHAR(20),
+      is_active BOOLEAN,
+      is_default BOOLEAN,
       created_by UUID,
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      updated_at TIMESTAMPTZ DEFAULT NOW()
+      created_at TIMESTAMPTZ,
+      updated_at TIMESTAMPTZ
     )`);
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS units (
       id UUID PRIMARY KEY,
-      code VARCHAR(20) UNIQUE NOT NULL,
-      name VARCHAR(50) NOT NULL,
-      symbol VARCHAR(10) NOT NULL,
-      is_base_unit BOOLEAN DEFAULT false,
-      conversion_factor NUMERIC(15,6) DEFAULT '1',
-      is_active BOOLEAN DEFAULT true,
-      sort_order INTEGER DEFAULT 0,
+      code VARCHAR(20),
+      name VARCHAR(50),
+      symbol VARCHAR(10),
+      is_base_unit BOOLEAN,
+      conversion_factor NUMERIC(15,6),
+      is_active BOOLEAN,
+      sort_order INTEGER,
       created_by UUID,
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      updated_at TIMESTAMPTZ DEFAULT NOW()
+      created_at TIMESTAMPTZ,
+      updated_at TIMESTAMPTZ
     )`);
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS categories (
       id UUID PRIMARY KEY,
-      name VARCHAR(100) NOT NULL,
-      slug VARCHAR(120) UNIQUE NOT NULL,
-      is_active BOOLEAN DEFAULT true,
+      name VARCHAR(100),
+      slug VARCHAR(120),
+      is_active BOOLEAN,
       created_by UUID,
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      updated_at TIMESTAMPTZ DEFAULT NOW()
+      created_at TIMESTAMPTZ,
+      updated_at TIMESTAMPTZ
     )`);
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS products (
       id UUID PRIMARY KEY,
-      barcode VARCHAR(100) UNIQUE,
-      name VARCHAR(200) NOT NULL,
+      barcode VARCHAR(100),
+      name VARCHAR(200),
       description TEXT,
-      category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
-      unit_id UUID REFERENCES units(id) ON DELETE SET NULL,
+      category_id UUID,
+      unit_id UUID,
       default_purchase_price NUMERIC(10,2),
       default_sales_price NUMERIC(10,2),
-      tax_rate NUMERIC(5,2) DEFAULT '20.00',
-      min_stock_level INTEGER DEFAULT 0,
+      tax_rate NUMERIC(5,2),
+      min_stock_level INTEGER,
       max_stock_level INTEGER,
-      status VARCHAR(20) DEFAULT 'active',
+      status VARCHAR(20),
       image_url VARCHAR(500),
-      metadata JSONB DEFAULT '{}',
-      created_by UUID NOT NULL,
+      metadata JSONB,
+      created_by UUID,
       updated_by UUID,
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      updated_at TIMESTAMPTZ DEFAULT NOW()
+      created_at TIMESTAMPTZ,
+      updated_at TIMESTAMPTZ
     )`);
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS stock (
       id UUID PRIMARY KEY,
-      product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
-      location_id UUID NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
-      unit_id UUID REFERENCES units(id) ON DELETE SET NULL,
+      product_id UUID,
+      location_id UUID,
+      unit_id UUID,
       batch_number VARCHAR(100),
       serial_number VARCHAR(100),
-      quantity NUMERIC(15,3) NOT NULL DEFAULT '0',
-      reserved_quantity NUMERIC(15,3) DEFAULT '0',
-      available_quantity NUMERIC(15,3) DEFAULT '0',
-      status VARCHAR(20) DEFAULT 'available',
+      quantity NUMERIC(15,3),
+      reserved_quantity NUMERIC(15,3),
+      available_quantity NUMERIC(15,3),
+      status VARCHAR(20),
       expiry_date TIMESTAMPTZ,
       manufacture_date TIMESTAMPTZ,
       purchase_price NUMERIC(10,2),
       notes TEXT,
-      metadata JSONB DEFAULT '{}',
+      metadata JSONB,
       last_counted_at TIMESTAMPTZ,
       counted_by UUID,
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      updated_at TIMESTAMPTZ DEFAULT NOW()
+      created_at TIMESTAMPTZ,
+      updated_at TIMESTAMPTZ
     )`);
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS stock_movements (
       id UUID PRIMARY KEY,
-      movement_number VARCHAR(50) NOT NULL,
-      type VARCHAR(20) NOT NULL,
-      reason VARCHAR(30) NOT NULL,
-      product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
-      from_location_id UUID REFERENCES locations(id) ON DELETE SET NULL,
-      to_location_id UUID REFERENCES locations(id) ON DELETE SET NULL,
-      unit_id UUID REFERENCES units(id),
-      quantity NUMERIC(15,3) NOT NULL,
+      movement_number VARCHAR(50),
+      type VARCHAR(20),
+      reason VARCHAR(30),
+      product_id UUID,
+      from_location_id UUID,
+      to_location_id UUID,
+      unit_id UUID,
+      quantity NUMERIC(15,3),
       unit_cost NUMERIC(10,2),
       total_cost NUMERIC(12,2),
       batch_number VARCHAR(100),
@@ -156,30 +156,31 @@ async function ensureDevSchema() {
       receipt_id UUID,
       receipt_item_id UUID,
       notes TEXT,
-      metadata JSONB DEFAULT '{}',
-      created_by UUID NOT NULL,
-      created_at TIMESTAMPTZ DEFAULT NOW()
+      metadata JSONB,
+      created_by UUID,
+      created_at TIMESTAMPTZ
     )`);
 
   const adminResult = await pgPool.query('SELECT id FROM users WHERE email = $1 LIMIT 1', [adminEmail]);
   const createdBy = adminResult.rows[0]?.id ?? randomUUID();
 
+  // Seed defaults only if absent
   await pgPool.query(
     `INSERT INTO locations (id, code, name, type, is_active, is_default, created_by, created_at, updated_at)
-     VALUES ($1, 'MAIN', 'Hauptlager', 'warehouse', true, true, $2, NOW(), NOW())
-     ON CONFLICT (code) DO NOTHING`,
+     SELECT $1, 'MAIN', 'Hauptlager', 'warehouse', true, true, $2, NOW(), NOW()
+     WHERE NOT EXISTS (SELECT 1 FROM locations WHERE code = 'MAIN')`,
     [defaultLocationId, createdBy]
   );
   await pgPool.query(
     `INSERT INTO units (id, code, name, symbol, is_base_unit, conversion_factor, is_active, sort_order, created_by, created_at, updated_at)
-     VALUES ($1, 'ST', 'Stück', 'Stk', true, '1', true, 10, $2, NOW(), NOW())
-     ON CONFLICT (code) DO NOTHING`,
+     SELECT $1, 'ST', 'Stück', 'Stk', true, '1', true, 10, $2, NOW(), NOW()
+     WHERE NOT EXISTS (SELECT 1 FROM units WHERE code = 'ST')`,
     [defaultUnitId, createdBy]
   );
   await pgPool.query(
     `INSERT INTO categories (id, name, slug, is_active, created_by, created_at, updated_at)
-     VALUES ($1, 'Sonstiges', 'sonstiges', true, $2, NOW(), NOW())
-     ON CONFLICT (slug) DO NOTHING`,
+     SELECT $1, 'Sonstiges', 'sonstiges', true, $2, NOW(), NOW()
+     WHERE NOT EXISTS (SELECT 1 FROM categories WHERE slug = 'sonstiges')`,
     [defaultCategoryId, createdBy]
   );
   return createdBy;
