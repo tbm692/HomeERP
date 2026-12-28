@@ -24,12 +24,13 @@ Durable facts and decisions for the HomeERP project.
 
 ## Known issues & fixes
 
-### Camera scanner on iOS Safari (OPEN)
-- iOS Safari blocks `getUserMedia` on non-HTTPS origins (except localhost)
-- Site runs over `http://100.92.18.30:5173` → camera won't start
-- Workaround: manual barcode entry works in Scanner page
-- Fix: deploy with HTTPS via Caddy (`docker-compose.prod.yml`) + domain + `LETSENCRYPT_EMAIL`
-- Caddyfile: changed `Permissions-Policy` from `camera=()` to `camera=self`
+### Camera scanner on iOS Safari ✅ FIXED
+- HTTPS via Caddy + Let's Encrypt at `https://homeerp.duckdns.org`
+- Caddyfile: `Permissions-Policy` `camera=()` → `camera=self`
+- Vite: `allowedHosts: ['homeerp.duckdns.org']` in vite.config.ts
+- API: package.json `main` → `src/index.ts` (for tsx resolution in container)
+- Access: `https://homeerp.duckdns.org` (Web), `https://homeerp.duckdns.org/v1/health` (API)
+- Login: `admin@example.com` / `admin123`
 
 ### CORS / VITE_API_URL
 - `packages/web/.env.local`: `VITE_API_URL=http://100.92.18.30:3000`
