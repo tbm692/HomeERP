@@ -58,6 +58,7 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    allowedHosts: ['homeerp.duckdns.org'],
     proxy: {
       '/v1': {
         target: 'http://localhost:3000',
