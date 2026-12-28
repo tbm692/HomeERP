@@ -1,7 +1,7 @@
 # MEMORY.md — pointers only
 
 ## Key files
-- `SYNCDOCS.md` — full project status, commands, and history
+- `SYNCDOCS.md` — full project status, commands, history
 - `packages/web/vite.config.ts` — Vite dev server config (allowedHosts: homeerp.duckdns.org)
 - `packages/web/.env.local` — VITE_API_URL (gitignored, set on remote only)
 - `packages/api/.env` — JWT_SECRET, COOKIE_SECRET (gitignored)
@@ -18,7 +18,8 @@
 ## Access
 - `https://homeerp.duckdns.org` — Web UI (HTTPS, camera works on iOS)
 - `https://homeerp.duckdns.org/v1/health` — API health
-- Login: `admin@example.com` / `admin123`
+- Login: `admin@example.com` / `admin123` ✅ working
 
-## Known issue
-- Login via HTTPS fails if `VITE_API_URL` points to `http://100.92.18.30:3000` (internal IP). Must be `https://homeerp.duckdns.org/v1` (set in remote `.env.local` only).
+## Known issues (resolved)
+- VITE_API_URL was http://100.92.18.30:3000 (internal IP) → changed to https://homeerp.duckdns.org/v1
+- CORS_ORIGIN didn't include https://homeerp.duckdns.org → added
