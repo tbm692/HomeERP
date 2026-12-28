@@ -173,7 +173,7 @@ async function ensureDevSchema() {
   );
   await pgPool.query(
     `INSERT INTO units (id, code, name, symbol, is_base_unit, conversion_factor, is_active, sort_order, created_by, created_at, updated_at)
-     SELECT $1, 'ST', 'Stück', 'Stk', true, '1', true, 10, $2, NOW(), NOW()
+     SELECT $1, 'ST', 'Stück', 'Stk', true, 1, true, 10, $2, NOW(), NOW()
      WHERE NOT EXISTS (SELECT 1 FROM units WHERE code = 'ST')`,
     [defaultUnitId, createdBy]
   );
