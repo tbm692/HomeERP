@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import Html5Qrcode from 'html5-qrcode';
+import { Html5Qrcode } from 'html5-qrcode';
 import { api, formatApiError } from '../lib/api';
 import { useI18n } from '../hooks/useI18n';
 
