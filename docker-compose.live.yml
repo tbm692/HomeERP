@@ -18,7 +18,7 @@ services:
       - HOST=0.0.0.0
       - JWT_SECRET=dev-jwt-secret-0123456789abcdef0123456789abcdef
       - COOKIE_SECRET=dev-cookie-secret-0123456789abcdef0123456789abcdef
-      - CORS_ORIGIN=http://localhost:5173,http://localhost:3000
+      - CORS_ORIGIN=http://localhost:5173,http://localhost:3000,http://100.92.18.30:5173,http://100.92.18.30:3000
       - LOG_LEVEL=debug
     ports:
       - "3000:3000"

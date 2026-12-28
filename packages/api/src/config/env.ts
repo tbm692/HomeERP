@@ -12,7 +12,7 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('7d'),
   COOKIE_SECRET: z.string().min(32),
   
-  CORS_ORIGIN: z.string().default('http://localhost:5173,http://localhost:3000,http://100.125.171.23:5173,http://100.125.171.23:3000'),
+  CORS_ORIGIN: z.string().default('http://localhost:5173,http://localhost:3000,http://100.92.18.30:5173,http://100.92.18.30:3000'),
   
   RATE_LIMIT_MAX: z.coerce.number().default(120),
   RATE_LIMIT_WINDOW: z.string().default('1 minute'),

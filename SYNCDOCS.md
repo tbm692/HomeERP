@@ -4,7 +4,7 @@ Dieses Dokument fasst die wichtigsten Schritte, Befehle und Zustände des HomeER
 
 ---
 
-## Aktueller Stand (2026-12-28 21:00 UTC)
+## Aktueller Stand (2026-12-28 21:50 UTC)
 
 - **Backend-User-Manager existiert bereits** in `packages/modules/admin/src/routes/users.ts`, `roles.ts`, `api-keys.ts` unter `/v1/admin/` (CRUD, rollenbasierte Berechtigungen). Admin-UI fehlt noch.
 - **Sidebar komplett neu geschrieben**: `packages/web/src/components/Layout.tsx` — kollapsierbare Gruppen, Icons, Mobile Drawer (max-width 768px), Theme-fähig.
@@ -119,6 +119,12 @@ docker compose -f docker-compose.live.yml up -d
 - API-URL in `packages/web/.env.local` auf `http://localhost:3000` gestellt.
 - API braucht `JWT_SECRET` und `COOKIE_SECRET` (aus `.env`, nie commiten).
 - Remote-`Cannot find module '@homeerp/db-postgres/dist/index.js'` → `pnpm -r build` im api-Container ausgeführt, dann API neu gestartet.
+- **Scanner-Endpoint `/v1/scanner/scan` (pg-mem-Kompatibilität):**
+  - `column conversion_factor is of type float but expression is of type text` → numerisches Literal ohne Quotes (`1` statt `'1'`) in der units-Seed-Query.
+  - `invalid input syntax for float: available` (pg-mem Parameter-Binding verschiebt Werte, wenn $n-Parameter mit Literalen gemischt werden) → alle Werte des stock-INSERT als Parameter ($1..$10) übergeben, Timestamps als ISO-String-Param statt NOW()-Literal.
+  - `FST_ERR_RESPONSE_SERIALIZATION` → `movement.quantity` mit `String(...)` casten (pg-mem liefert NUMERIC als Zahl, Zod-Schema erwartet string).
+- **Wichtig:** `tsx watch` im Container erkennt Dateiänderungen nach `git pull` nicht zuverlässig → nach jedem Pull `docker compose -f docker-compose.live.yml restart api` ausführen.
+- Web-Scanner (`ScannerPage.tsx`): `html5-qrcode` fehlte in `pnpm-lock.yaml` → Lockfile neu generiert (`pnpm install`), Web-Container neu gebaut (`docker compose -f docker-compose.live.yml up -d --build web`) → Scanner-Seite lädt im Browser (Vite-HMR).
 
 ---
 
@@ -169,5 +175,12 @@ Format: Zeit (UTC) → Befehl → Ergebnis/Grund.
 | 20:51 | `curl http://100.92.18.30:3000/v1/health` | ✅ 200 `{"status":"ok"}` | API erreichbar via Tailscale IP |
 | 20:51 | `POST /v1/auth/login` mit admin@example.com/admin123 | ✅ 200 + `auth_token`-Cookie | Login funktioniert via Tailscale IP |
 | 20:51 | `curl http://100.92.18.30:5173/` | ✅ 200 (767 Byte) | Web UI erreichbar via Tailscale IP |
+| 21:27 | `docker compose -f docker-compose.live.yml restart api` + curl login+scan | ✅ OK | API lädt neuen Code nach `docker compose restart api` (tsx watch lädt nach `git pull` nicht neu) |
+| 21:31 | `docker compose -f docker-compose.live.yml restart api` | ✅ OK | Stock-INSERT mit allen Parametern (keine Literal-Parameter-Mischung) |
+| 21:37 | `POST /v1/scanner/scan` (barcode 4001234567890, qty 1) | ✅ 200 | Produkt "Food Supplement" via Open Food Facts angelegt, Stock gebucht, Bewegung erfasst; `movement.quantity` als String gecastet für Zod-Schema |
+| 21:44 | `curl http://100.92.18.30:3000/v1/health` und `http://100.92.18.30:5173/` (Remote via Tailscale) | ✅ 200 / 200 | Beide Dienste über Tailscale-IP erreichbar |
+| 21:58 | `docker compose -f docker-compose.live.yml up -d --build web` (Remote) | ✅ OK | Web-Image mit html5-qrcode neu gebaut; Scanner-Seite lädt im Browser |
+| 21:58 | `curl http://100.92.18.30:5173/` (Desktop via Tailscale) | ✅ 200 (HTML) | Web UI erreichbar vom Desktop unter http://100.92.18.30:5173 |
+| 22:04 | `docker compose -f docker-compose.live.yml up -d api web` (Remote) | ✅ OK | CORS erlaubt nun Tailscale-IP-Origin (`100.92.18.30:5173`, `:3000`); VITE_API_URL auf Remote-IP gesetzt; Web-UI lädt ohne Weißes-Fläche |
 
 **Erkenntnis:** SSH-Zugang funktioniert mit dem übermittelten Passwort, nicht mit dem scp-manager-Eintrag. Die alte Tailscale-IP `100.125.171.23` ist offline — der Server ist unter `100.92.18.30` erreichbar.
