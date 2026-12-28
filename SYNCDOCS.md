@@ -124,6 +124,8 @@ docker compose -f docker-compose.live.yml up -d
   - `invalid input syntax for float: available` (pg-mem Parameter-Binding verschiebt Werte, wenn $n-Parameter mit Literalen gemischt werden) → alle Werte des stock-INSERT als Parameter ($1..$10) übergeben, Timestamps als ISO-String-Param statt NOW()-Literal.
   - `FST_ERR_RESPONSE_SERIALIZATION` → `movement.quantity` mit `String(...)` casten (pg-mem liefert NUMERIC als Zahl, Zod-Schema erwartet string).
 - **Wichtig:** `tsx watch` im Container erkennt Dateiänderungen nach `git pull` nicht zuverlässig → nach jedem Pull `docker compose -f docker-compose.live.yml restart api` ausführen.
+- **db-postgres dist nach `git pull` fehlt** → API stürzt ab (`Cannot find module '@homeerp/db-postgres/dist/index.js'`) → Rebuild im Container: `docker compose -f docker-compose.live.yml exec api sh -c 'corepack enable && pnpm --filter @homeerp/db-postgres build'` und danach `docker compose -f docker-compose.live.yml restart api`.
+- **Weiße Web-Seite (beide Geräte)** → Ursachen: (1) `VITE_API_URL` im Web-Container zeigte auf die veraltete Tailscale-IP (`100.125.171.23`) oder `localhost:3000` (wird im Browser-Bundle festgebackt) → `docker-compose.live.yml` jetzt `VITE_API_URL=http://100.92.18.30:3000`; (2) `CORS_ORIGIN` im API fehlte `http://100.92.18.30:5173/:3000` → hinzugefügt (compose env + `env.ts` Default); (3) Web-Container neu gestartet nach den Env-Änderungen.
 - Web-Scanner (`ScannerPage.tsx`): `html5-qrcode` fehlte in `pnpm-lock.yaml` → Lockfile neu generiert (`pnpm install`), Web-Container neu gebaut (`docker compose -f docker-compose.live.yml up -d --build web`) → Scanner-Seite lädt im Browser (Vite-HMR).
 
 ---
