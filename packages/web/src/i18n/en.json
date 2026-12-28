@@ -130,7 +130,8 @@
     "allStatuses": "All statuses",
     "confirm": "Confirm",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "viewAll": "View all"
   },
   "products": {
     "title": "Products",
@@ -150,9 +151,12 @@
   },
   "dashboard": {
     "title": "Dashboard",
+    "subtitle": "Overview of your home inventory",
     "products": "Products",
     "categories": "Categories",
     "units": "Units",
-    "stores": "Stores"
+    "stores": "Stores",
+    "lowStock": "Low stock",
+    "recentMovements": "Recent movements"
   }
 }

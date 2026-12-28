@@ -34,46 +34,50 @@ export function LoginPage() {
   return (
     <div style={styles.container}>
       <div style={styles.card}>
-        <h1 style={styles.title}>{t('app.name')}</h1>
-        <p style={styles.subtitle}>{t('login.title')}</p>
+        <div style={styles.cardHeader}>
+          <h1 style={styles.cardTitle}>{t('app.name')}</h1>
+          <p style={styles.cardSubtitle}>{t('login.title')}</p>
+        </div>
         
-        {error && <div style={styles.error}>{error}</div>}
+        {error && <div style={styles.errorBanner}>{error}</div>}
         
         <form onSubmit={handleSubmit} style={styles.form}>
-          <div style={styles.field}>
-            <label htmlFor="email" style={styles.label}>{t('login.email')}</label>
+          <div style={styles.formGroup}>
+            <label htmlFor="email" style={styles.formLabel}>{t('login.email')}</label>
             <input
               id="email"
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
-              style={styles.input}
+              style={styles.formInput}
               required
               autoComplete="email"
               disabled={loading}
             />
           </div>
           
-          <div style={styles.field}>
-            <label htmlFor="password" style={styles.label}>{t('login.password')}</label>
+          <div style={styles.formGroup}>
+            <label htmlFor="password" style={styles.formLabel}>{t('login.password')}</label>
             <input
               id="password"
               type="password"
               value={password}
               onChange={e => setPassword(e.target.value)}
-              style={styles.input}
+              style={styles.formInput}
               required
               autoComplete="current-password"
               disabled={loading}
             />
           </div>
           
-          <button type="submit" style={styles.button} disabled={loading}>
-            {loading ? t('login.submitting') : t('login.submit')}
-          </button>
+          <div style={styles.formActions}>
+            <button type="submit" style={styles.btnPrimary} disabled={loading}>
+              {loading ? t('login.submitting') : t('login.submit')}
+            </button>
+          </div>
         </form>
 
-        <p style={styles.hint}>
+        <p style={styles.formHint}>
           {t('login.hint')}
         </p>
       </div>
@@ -92,67 +96,89 @@ const styles: Record<string, React.CSSProperties> = {
   },
   card: {
     width: '100%',
-    maxWidth: '400px',
-    padding: '40px',
+    maxWidth: '440px',
+    padding: '48px',
     backgroundColor: 'var(--bg-elev)',
-    borderRadius: '12px',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+    borderRadius: '16px',
+    boxShadow: 'var(--shadow)',
+    border: '1px solid var(--border)',
+    textAlign: 'center'
   },
-  title: {
-    margin: '0 0 8px',
+  cardHeader: {
+    margin: '0 0 32px',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '12px'
+  },
+  cardTitle: {
+    margin: '0',
     fontSize: '2rem',
     fontWeight: 600,
     color: 'var(--accent)',
-    textAlign: 'center'
   },
-  subtitle: {
-    margin: '0 0 32px',
+  cardSubtitle: {
+    margin: '0',
     color: 'var(--text-dim)',
-    textAlign: 'center'
+    fontSize: '0.95rem',
   },
-  error: {
-    marginBottom: '16px',
-    padding: '12px',
+  errorBanner: {
+    margin: '16px 0 24px',
+    padding: '12px 16px',
     backgroundColor: 'var(--danger-bg)',
     color: 'var(--danger)',
     borderRadius: '8px',
-    fontSize: '0.9rem'
+    fontSize: '0.9rem',
+    border: '1px solid var(--danger)',
   },
   form: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '16px'
+    gap: '20px',
+    width: '100%'
   },
-  field: {
+  formGroup: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '6px'
+    gap: '8px',
+    width: '100%'
   },
-  label: {
-    fontSize: '0.85rem',
+  formLabel: {
+    fontSize: '0.875rem',
     fontWeight: 500,
-    color: 'var(--text)'
+    color: 'var(--text)',
+    textAlign: 'left'
   },
-  input: {
-    padding: '12px',
+  formInput: {
+    padding: '12px 14px',
+    backgroundColor: 'var(--input-bg)',
     border: '1px solid var(--border)',
-    borderRadius: '8px',
+    borderRadius: '10px',
     fontSize: '1rem',
-    transition: 'border-color 0.2s, box-shadow 0.2s'
+    color: 'var(--text)',
+    transition: 'border-color 120ms, box-shadow 120ms'
   },
-  button: {
-    marginTop: '8px',
-    padding: '14px',
+  formActions: {
+    display: 'flex',
+    gap: '8px',
+    justifyContent: 'flex-end',
+    marginTop: '8px'
+  },
+  btnPrimary: {
+    padding: '12px 24px',
     backgroundColor: 'var(--accent)',
-    color: 'var(--bg-elev)',
+    color: 'var(--bg)',
     border: 'none',
-    borderRadius: '8px',
+    borderRadius: '10px',
     fontSize: '1rem',
     fontWeight: 500,
     cursor: 'pointer',
-    transition: 'background-color 0.2s'
+    transition: 'background-color 120ms'
   },
-  hint: {
+  btnPrimaryHover: {
+    backgroundColor: '#56a3ec'
+  },
+  formHint: {
     marginTop: '24px',
     textAlign: 'center',
     fontSize: '0.8rem',

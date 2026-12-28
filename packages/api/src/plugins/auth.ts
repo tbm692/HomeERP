@@ -1,13 +1,14 @@
 import { FastifyPluginAsync, FastifyRequest, FastifyReply } from 'fastify';
 import { createHash } from 'crypto';
-import { db, schema } from '@homeerp/db-postgres';
-import { eq, and } from '@homeerp/db-postgres';
+import { pgPool } from '@homeerp/db-postgres';
 
 interface AuthUser {
   id: string;
   email: string;
   name: string;
   isAdmin: boolean;
+  locale: string | null;
+  timezone: string | null;
   scopes: string[];
 }
 
@@ -37,14 +38,11 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
 
   const verifyApiKey = async (key: string) => {
     const keyHash = createHash('sha256').update(key).digest('hex');
-    const [apiKey] = await db
-      .select()
-      .from(schema.apiKeys)
-      .where(and(
-        eq(schema.apiKeys.keyHash, keyHash),
-        eq(schema.apiKeys.isActive, true)
-      ))
-      .limit(1);
+    const result = await pgPool.query(
+      'SELECT id, name, key_hash, key_prefix, scopes, user_id, created_by, last_used_at, expires_at, is_active FROM api_keys WHERE key_hash = $1 AND is_active = true',
+      [keyHash]
+    );
+    const apiKey = result.rows[0];
     
     if (!apiKey) return null;
     if (apiKey.expiresAt && new Date(apiKey.expiresAt) < new Date()) return null;
@@ -55,32 +53,30 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
   const verifyJwtToken = async (token: string) => {
     try {
       const decoded = app.jwt.verify<{ id: string; email: string; name: string; isAdmin: boolean }>(token);
-      const [user] = await db
-        .select()
-        .from(schema.users)
-        .where(and(
-          eq(schema.users.id, decoded.id),
-          eq(schema.users.isActive, true)
-        ))
-        .limit(1);
+      const result = await pgPool.query(
+        'SELECT id, email, name, is_admin, locale, timezone FROM users WHERE id = $1 AND is_active = true',
+        [decoded.id]
+      );
+      const user = result.rows[0];
       
       if (!user) return null;
       
-      const roles = await db
-        .select({ permissions: schema.roles.permissions })
-        .from(schema.userRoles)
-        .innerJoin(schema.roles, eq(schema.userRoles.roleId, schema.roles.id))
-        .where(eq(schema.userRoles.userId, user.id));
+      const rolesResult = await pgPool.query(
+        'SELECT r.name, r.permissions FROM user_roles ur JOIN roles r ON ur.role_id = r.id WHERE ur.user_id = $1',
+        [user.id]
+      );
       
-      const scopes: string[] = roles.flatMap((r: { permissions: unknown }) => 
-        Array.isArray(r.permissions) ? (r.permissions as string[]) : []
+      const scopes: string[] = rolesResult.rows.flatMap((r: any) => 
+        Array.isArray(r.permissions) ? r.permissions : []
       );
       
       const authUser: AuthUser = {
         id: user.id,
         email: user.email,
         name: user.name,
-        isAdmin: user.isAdmin,
+        isAdmin: user.is_admin,
+        locale: user.locale,
+        timezone: user.timezone,
         scopes: [...new Set(scopes)]
       };
       return authUser;
@@ -97,9 +93,10 @@ export const authPlugin: FastifyPluginAsync = async (app) => {
     if (apiKey) {
       const keyData = await verifyApiKey(apiKey);
       if (keyData) {
-        await db.update(schema.apiKeys)
-          .set({ lastUsedAt: new Date() })
-          .where(eq(schema.apiKeys.id, keyData.id));
+        await pgPool.query(
+          'UPDATE api_keys SET last_used_at = NOW() WHERE id = $1',
+          [keyData.id]
+        );
         
         request.authApiKey = {
           id: keyData.id,
