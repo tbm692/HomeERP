@@ -20,6 +20,7 @@
 - `https://homeerp.duckdns.org/v1/health` — API health
 - Login: `admin@example.com` / `admin123` ✅ working
 
-## Known issues (resolved)
-- VITE_API_URL was http://100.92.18.30:3000 (internal IP) → changed to https://homeerp.duckdns.org/v1
+## Known issues (all resolved)
+- VITE_API_URL was http://100.92.18.30:3000 (internal IP) → https://homeerp.duckdns.org/v1
 - CORS_ORIGIN didn't include https://homeerp.duckdns.org → added
+- Duplicate /v1/ prefix in frontend API calls (baseURL already had /v1) → removed from useAuth.tsx and api.ts
