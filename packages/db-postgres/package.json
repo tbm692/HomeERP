@@ -16,13 +16,15 @@
     "bcryptjs": "^2.4.3",
     "drizzle-orm": "^0.33.0",
     "drizzle-zod": "^0.5.1",
-    "pg": "^8.13.0",
-    "postgres": "^3.4.4",
+    "pg": "^8.23.1",
+    "pg-mem": "^3.0.14",
+    "pg-server": "^0.1.8",
+    "postgres": "^3.4.11",
     "zod": "^3.23.8"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
-    "@types/pg": "^8.11.10",
+    "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.24.0",
     "tsx": "^4.19.0",
     "vitest": "^2.1.0"

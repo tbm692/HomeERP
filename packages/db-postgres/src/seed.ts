@@ -1,4 +1,4 @@
-import { db, pg, eq } from './index.js';
+import { getDb, eq } from './index.js';
 import * as schema from './schema/index.js';
 import { randomBytes, createHash } from 'crypto';
 
@@ -18,6 +18,8 @@ async function seed() {
   console.log('Seeding database...');
 
   try {
+    const db = await getDb();
+
     // Create admin user
     const adminEmail = 'admin@example.com';
     const adminPassword = 'admin123'; // Change immediately after first login!
@@ -159,8 +161,6 @@ async function seed() {
   } catch (error) {
     console.error('Seeding failed:', error);
     throw error;
-  } finally {
-    await pg.end();
   }
 }
 

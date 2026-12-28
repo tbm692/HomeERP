@@ -1,0 +1,25 @@
+# HomeERP — dev image: all dependencies installed, source bind-mounted at runtime.
+# Used by docker-compose.live.yml for always-on + live editing.
+FROM node:22-alpine
+
+RUN corepack enable && corepack prepare pnpm@9.12.0 --activate
+
+WORKDIR /app
+
+# Install dependencies first (cached layer)
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml* ./
+COPY packages/db-postgres/package.json packages/db-postgres/
+COPY packages/api/package.json packages/api/
+COPY packages/modules/admin/package.json packages/modules/admin/
+COPY packages/modules/catalog/package.json packages/modules/catalog/
+COPY packages/web/package.json packages/web/
+RUN pnpm install
+
+# Copy the rest (source gets bind-mounted over this at runtime)
+COPY tsconfig.base.json ./
+COPY packages/db-postgres packages/db-postgres
+COPY packages/api packages/api
+COPY packages/modules packages/modules
+COPY packages/web packages/web
+
+EXPOSE 3000 5173

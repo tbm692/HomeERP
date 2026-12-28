@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    name: Build Release Artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create Linux release tarball
+        run: |
+          mkdir -p dist-release
+          tar -czf dist-release/homeerp-linux.tar.gz \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            --exclude='dist' \
+            --exclude='logs' \
+            --exclude='*.pid' \
+            .
+          echo "Created homeerp-linux.tar.gz"
+          ls -lh dist-release/
+
+      - name: Create Windows release zip
+        run: |
+          mkdir -p dist-release
+          zip -r dist-release/homeerp-windows.zip . -x '.git/*' -x 'node_modules/*' -x 'dist/*' -x 'logs/*' -x '*.pid'
+          echo "Created homeerp-windows.zip"
+          ls -lh dist-release/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist-release/homeerp-linux.tar.gz
+            dist-release/homeerp-windows.zip
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true

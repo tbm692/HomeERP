@@ -1,6 +1,6 @@
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { db, sql } from '@homeerp/db-postgres';
+import { db, pgSql as sql } from '@homeerp/db-postgres';
 
 const healthResponseSchema = z.object({
   status: z.literal('ok'),
@@ -68,7 +68,7 @@ export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
       status,
       timestamp: new Date().toISOString(),
       checks: {
-        database: { status: dbStatus, latencyMs }
+        database: { status: dbStatus, latencyMs: latencyMs ?? 0 }
       }
     };
   });

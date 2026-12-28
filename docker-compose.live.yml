@@ -1,0 +1,66 @@
+# HomeERP dev — always-on services with source bind-mounts for live editing.
+# Usage (on the host where Docker runs):
+#   docker compose -f docker-compose.live.yml up -d
+# Then open http://localhost:5173 and login with admin@example.com / admin123
+# The app HMRs live — edit packages/web/src or packages/api/src, changes reflect instantly.
+
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: sh -c "corepack enable && pnpm --filter @homeerp/api dev"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - HOST=0.0.0.0
+      - JWT_SECRET=dev-jwt-secret-0123456789abcdef0123456789abcdef
+      - COOKIE_SECRET=dev-cookie-secret-0123456789abcdef0123456789abcdef
+      - CORS_ORIGIN=http://localhost:5173,http://localhost:3000
+      - LOG_LEVEL=debug
+    ports:
+      - "3000:3000"
+    volumes:
+      # source binds for live edit — tsx watch picks up changes instantly
+      - ./packages/api/src:/app/packages/api/src:delegated
+      - ./packages/db-postgres/src:/app/packages/db-postgres/src:delegated
+      - ./packages/modules:/app/packages/modules:delegated
+      # dev .env overrides the API .env values
+      - ./packages/api/.env:/app/packages/api/.env:ro
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: sh -c "corepack enable && pnpm --filter @homeerp/web dev -- --host 0.0.0.0"
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://localhost:3000
+    ports:
+      - "5173:5173"
+    volumes:
+      # source binds for vite HMR — insta-reload on file change
+      - ./packages/web/src:/app/packages/web/src:delegated
+      - ./packages/web/index.html:/app/packages/web/index.html:ro
+      - ./packages/web/vite.config.ts:/app/packages/web/vite.config.ts:ro
+      - ./packages/web/.env.local:/app/packages/web/.env.local:ro
+    restart: unless-stopped
+
+  # Optional: use real postgres instead of pg-mem indev.
+  # Uncomment to enable. Set DATABASE_URL in .env to use it.
+  # postgres:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_USER: homeerp
+  #     POSTGRES_PASSWORD: homeerp
+  #     POSTGRES_DB: homeerp
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   ports: ["5432:5432"]
+  #   restart: unless-stopped
+
+volumes:
+  postgres_data:

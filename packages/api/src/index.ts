@@ -13,6 +13,8 @@ declare module 'fastify' {
       email: string;
       name: string;
       isAdmin: boolean;
+      locale: string | null;
+      timezone: string | null;
       scopes: string[];
     };
     authApiKey?: {
@@ -46,6 +48,7 @@ import auditPlugin from './plugins/audit';
 import { errorHandler } from './plugins/error-handler';
 import { healthRoutes } from './routes/health';
 import { authRoutes } from './routes/auth';
+import { getDb } from '@homeerp/db-postgres';
 
 // Module registration: import the module objects and register them directly.
 // (Modules' own side-effect `registerModule()` calls resolve @homeerp/api to
@@ -64,6 +67,9 @@ registerModule(receiptsModule);
 registerModule(alertsModule);
 
 async function buildApp() {
+  // Ensure database is initialized before registering routes
+  await getDb();
+  
   const app = fastify({
     logger: { level: env.LOG_LEVEL },
     ajv: {
