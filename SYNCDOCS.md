@@ -18,6 +18,15 @@ Dieses Dokument fasst die wichtigsten Schritte, Befehle und Zustände des HomeER
 
 ---
 
+
+
+## Kamera-Scanner auf iOS Safari (offen)
+- **Ursache:** iOS Safari blockiert Kamera-Zugriff (getUserMedia) auf nicht-HTTPS-Origins (außer localhost). Site läuft über http://100.92.18.30:5173 → Kamera startet nicht.
+- **Workaround:** Manueller Barcode-Input im Scanner funktioniert (Eingabefeld + Save).
+- **Fixer:** Produktion mit HTTPS via Caddy (docker-compose.prod.yml) + Domain.
+- **Caddyfile-Fix:** Permissions-Policy hatte camera=() (kamera blockiert) → geändert auf camera=self.
+- **Benötigt:** Domain-Name auf Server zeigen lassen, LETSENCRYPT_EMAIL in .env, dann docker compose -f docker-compose.prod.yml up -d.
+
 ## Befehle — Dienste starten
 
 ### Lokal (direkt im Container, ohne Docker)
@@ -124,6 +133,7 @@ docker compose -f docker-compose.live.yml up -d
   - `invalid input syntax for float: available` (pg-mem Parameter-Binding verschiebt Werte, wenn $n-Parameter mit Literalen gemischt werden) → alle Werte des stock-INSERT als Parameter ($1..$10) übergeben, Timestamps als ISO-String-Param statt NOW()-Literal.
   - `FST_ERR_RESPONSE_SERIALIZATION` → `movement.quantity` mit `String(...)` casten (pg-mem liefert NUMERIC als Zahl, Zod-Schema erwartet string).
 - **Wichtig:** `tsx watch` im Container erkennt Dateiänderungen nach `git pull` nicht zuverlässig → nach jedem Pull `docker compose -f docker-compose.live.yml restart api` ausführen.
+- **html5-qrcode default-Export fehlt (weisse Seite)** -> `packages/web/src/pages/ScannerPage.tsx` nutzte Default-Import `import Html5Qrcode from 'html5-qrcode'`. Das ESM-Build v2.3.9 hat nur Named-Export `Html5Qrcode`, kein `export default`. Vite lieferte Modul ohne default -> SyntaxError -> App weiss (ScannerPage statisch importiert). Fix: `import { Html5Qrcode } from 'html5-qrcode'`. Danach Remote `git pull` + `docker compose restart web`.
 - **PWA Service Worker blockiert Fixes in Dev** → `src/main.tsx` registrierte `/sw.js` (VitePWA `autoUpdate`, Caching aller Assets + `/v1/*`). Der SW served die alte kaputte Bundle, jeder Reload zeigte weiterhin Weißes-Fläche. Fix: SW-Registration nur für Produkt-Builts (`import.meta.env.PROD`) — Dev startet ohne SW. Auf bestehenden Geräten einmalig deregistrieren: DevTools → Application → Service Workers → Unregister, dann hart neu laden.
 - **db-postgres dist nach `git pull` fehlt** → API stürzt ab (`Cannot find module '@homeerp/db-postgres/dist/index.js'`) → Rebuild im Container: `docker compose -f docker-compose.live.yml exec api sh -c 'corepack enable && pnpm --filter @homeerp/db-postgres build'` und danach `docker compose -f docker-compose.live.yml restart api`.
 - **Weiße Web-Seite (beide Geräte)** → Ursachen: (1) `VITE_API_URL` im Web-Container zeigte auf die veraltete Tailscale-IP (`100.125.171.23`) oder `localhost:3000` (wird im Browser-Bundle festgebackt) → `docker-compose.live.yml` jetzt `VITE_API_URL=http://100.92.18.30:3000`; (2) `CORS_ORIGIN` im API fehlte `http://100.92.18.30:5173/:3000` → hinzugefügt (compose env + `env.ts` Default); (3) Web-Container neu gestartet nach den Env-Änderungen.
