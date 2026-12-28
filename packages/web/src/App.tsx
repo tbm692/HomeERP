@@ -13,6 +13,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { StockPage } from './pages/StockPage';
 import { StockMovementsPage } from './pages/StockMovementsPage';
 import { LowStockPage } from './pages/LowStockPage';
+import { ScannerPage } from './pages/ScannerPage';
 import { StatsOverviewPage } from './pages/StatsOverviewPage';
 import { StatsPredictionsPage } from './pages/StatsPredictionsPage';
 import { PurchasesPage } from './pages/PurchasesPage';
@@ -51,6 +52,7 @@ function App() {
         <Route path="/stock" element={<StockPage />} />
         <Route path="/stock-movements" element={<StockMovementsPage />} />
         <Route path="/low-stock" element={<LowStockPage />} />
+        <Route path="/scanner" element={<ScannerPage />} />
         <Route path="/stats/overview" element={<StatsOverviewPage />} />
         <Route path="/stats/predictions" element={<StatsPredictionsPage />} />
         <Route path="/purchases" element={<PurchasesPage />} />

@@ -18,6 +18,7 @@
     "stock": "Stock",
     "stockMovements": "Stock movements",
     "lowStock": "Low stock",
+    "scanBarcode": "Barcode scanner",
     "statOverview": "Overview",
     "statPredictions": "Predictions",
     "purchases": "Purchases",
@@ -158,5 +159,21 @@
     "stores": "Stores",
     "lowStock": "Low stock",
     "recentMovements": "Recent movements"
+  },
+  "scanner": {
+    "title": "Barcode scanner",
+    "subtitle": "Scan a barcode and book the product into stock",
+    "start": "Start camera",
+    "stop": "Stop camera",
+    "scanning": "Scanning barcode…",
+    "cameraHint": "Start the camera and hold the barcode inside the frame",
+    "manual": "Manual entry",
+    "barcodeLabel": "Barcode / GTIN",
+    "save": "Look up & book into stock",
+    "result": "Result",
+    "newProduct": "New product created",
+    "booked": "booked into stock",
+    "scanAnother": "Scan another",
+    "error": "Error"
   }
 }

@@ -28,6 +28,14 @@ function ActivityIcon(props: { size?: number }) {
     </svg>
   );
 }
+function ScannerIcon(props: { size?: number; color?: string }) {
+  return (
+    <svg width={props.size} height={props.size} viewBox="0 0 24 24" fill="none" stroke={props.color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+      <circle cx="12" cy="13" r="4" />
+    </svg>
+  );
+}
 function AlertIcon(props: { size?: number }) {
   return (
     <svg width={props.size} height={props.size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -206,6 +214,7 @@ export function Layout() {
     {
       kind: 'group', group: 'wms', label: t('nav.wms'), icon: StockIcon,
       items: [
+        { path: '/scanner', label: t('nav.scanBarcode'), icon: ScannerIcon },
         { path: '/stock', label: t('nav.stock'), icon: StockIcon },
         { path: '/stock-movements', label: t('nav.stockMovements'), icon: ActivityIcon },
         { path: '/low-stock', label: t('nav.lowStock'), icon: AlertIcon }

@@ -48,6 +48,7 @@ import auditPlugin from './plugins/audit';
 import { errorHandler } from './plugins/error-handler';
 import { healthRoutes } from './routes/health';
 import { authRoutes } from './routes/auth';
+import { scannerRoutes } from './routes/scanner';
 import { getDb } from '@homeerp/db-postgres';
 
 // Module registration: import the module objects and register them directly.
@@ -136,6 +137,7 @@ async function buildApp() {
 
   await app.register(healthRoutes, { prefix: '/v1' });
   await app.register(authRoutes, { prefix: '/v1' });
+  await app.register(scannerRoutes, { prefix: '/v1' });
   await registerModules(app);
 
   app.setErrorHandler(errorHandler);
