@@ -40,8 +40,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      mosquitto:
-        condition: service_healthy
 
   web:
     build:
@@ -70,7 +68,7 @@ services:
     restart: unless-stopped
 
   mosquitto:
-    image: eclipse-mosquitto:2-alpine
+    image: eclipse-mosquitto:2
     container_name: homeerp-mosquitto
     ports:
       - "1883:1883"
