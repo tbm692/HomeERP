@@ -43,15 +43,15 @@ export function LoginPage() {
         
         <form onSubmit={handleSubmit} style={styles.form}>
           <div style={styles.formGroup}>
-            <label htmlFor="email" style={styles.formLabel}>{t('login.email')}</label>
+            <label htmlFor="username" style={styles.formLabel}>{t('login.username')}</label>
             <input
-              id="email"
-              type="email"
+              id="username"
+              type="text"
               value={email}
               onChange={e => setEmail(e.target.value)}
               style={styles.formInput}
               required
-              autoComplete="email"
+              autoComplete="username"
               disabled={loading}
             />
           </div>
