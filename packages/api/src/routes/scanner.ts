@@ -386,14 +386,17 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
     // action === 'purchase'
     // Find or create product
     const existing = await pgPool.query(
-      'SELECT id FROM products WHERE barcode = $1 LIMIT 1',
+      'SELECT id, name FROM products WHERE barcode = $1 LIMIT 1',
       [barcode]
     );
     let productId: string;
+    let productName: string;
+    let enriched: any = null;
     if (existing.rows[0]) {
       productId = existing.rows[0].id;
+      productName = existing.rows[0].name;
     } else {
-      const enriched = await lookupOpenFoodFacts(barcode);
+      enriched = await lookupOpenFoodFacts(barcode);
       const meta: any = {
         source: 'openfoodfacts',
         brand: enriched?.brand ?? null,
@@ -411,6 +414,7 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
           JSON.stringify(meta), authUser.id]
       );
       productId = productInsertResult.rows[0].id;
+      productName = productInsertResult.rows[0].name;
     }
 
     // Book into stock at the target location (upsert: increment if exists)
@@ -448,7 +452,7 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
 
     return {
       action: 'purchase',
-      product: { id: productId, barcode, name: enriched?.name ?? `Produkt ${barcode}` },
+      product: { id: productId, barcode, name: productName },
       stock: { id: stockId, productId, locationId: targetLocationId, quantity: newQty },
       movement: {
         id: movementResult.rows[0].id,
