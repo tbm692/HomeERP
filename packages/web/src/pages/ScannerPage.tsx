@@ -75,7 +75,7 @@ export function ScannerPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.post('/v1/scanner/scan', { barcode, quantity: '1' });
+      const res = await api.post('/scanner/scan', { barcode, quantity: '1' });
       setResult(res.data);
     } catch (err: any) {
       setManualBarcode(barcode);
@@ -91,7 +91,7 @@ export function ScannerPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.post('/v1/scanner/scan', { barcode: code, quantity: '1' });
+      const res = await api.post('/scanner/scan', { barcode: code, quantity: '1' });
       setResult(res.data);
       setManualBarcode('');
     } catch (err: any) {
