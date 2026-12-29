@@ -113,10 +113,13 @@ export function ScannerPage() {
     try {
       const Html5QrcodeClass = (window as any).Html5Qrcode || Html5Qrcode;
       if (!Html5QrcodeClass) throw new Error('Scanner-Bibliothek nicht geladen');
-      qrcodeRef.current = new Html5QrcodeClass(readerIdRef.current);
+      qrcodeRef.current = new Html5QrcodeClass(readerIdRef.current, {
+        verbose: false,
+        useBarCodeDetectorIfSupported: true,
+      });
       await qrcodeRef.current.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 260, height: 260 } },
+        { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+        { fps: 20, qrbox: { width: 300, height: 300 } },
         (decodedText: string) => {
           stopCamera();
           scanBarcode(decodedText);
