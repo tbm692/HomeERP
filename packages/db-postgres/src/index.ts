@@ -182,15 +182,15 @@ async function runDevMigrations(pgClient: ReturnType<typeof postgres>, dbClient:
 
   // Seed admin user using pgPool (pg-mem Pool adapter) to avoid drizzle/bindServer issues
   const bcrypt = (await import('bcryptjs')).default;
-  const adminEmail = 'admin@example.com';
+  const adminEmail = 'admin';
   const existingAdmin = await pgPool.query('SELECT 1 FROM users WHERE email = $1 LIMIT 1', [adminEmail]);
 
   if (existingAdmin.rows.length === 0) {
-    const passwordHash = await bcrypt.hash('admin123', 12);
+    const passwordHash = await bcrypt.hash('admin', 12);
     await pgPool.query(
       'INSERT INTO users (email, password_hash, name, is_admin, locale, timezone, is_active, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())',
       [adminEmail, passwordHash, 'Administrator', true, 'de-AT', 'Europe/Vienna', true]
     );
-    console.log('[dev] Created admin user: admin@example.com / admin123');
+    console.log('[dev] Created admin user: admin / admin');
   }
 }

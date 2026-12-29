@@ -1,7 +1,7 @@
 # HomeERP dev — always-on services with source bind-mounts for live editing.
 # Usage (on the host where Docker runs):
 #   docker compose -f docker-compose.live.yml up -d
-# Then open http://localhost:5173 and login with admin@example.com / admin123
+# Then open http://localhost:5173 and login with admin / admin
 # The app HMRs live — edit packages/web/src or packages/api/src, changes reflect instantly.
 
 version: '3.8'

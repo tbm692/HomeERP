@@ -132,7 +132,7 @@ const confirmResponseSchema = z.object({
 const defaultLocationId = '00000000-0000-0000-0000-000000000001';
 const defaultUnitId = '00000000-0000-0000-0000-000000000002';
 const defaultCategoryId = '00000000-0000-0000-0000-000000000003';
-const adminEmail = 'admin@example.com';
+const adminEmail = 'admin';
 
 async function ensureDevSchema() {
   // pg-mem dev only creates login tables lazily; make sure the tables the

@@ -11,7 +11,7 @@ Dieses Dokument fasst die wichtigsten Schritte, Befehle und Zustände des HomeER
 - **Alle Typechecks passen**: `npx tsc --noEmit` für `packages/web` und `packages/api` (keine Fehler).
 - **Remote-Host 62.83.163.144:** SSH-Zugang ✅ (`tobi@62.83.163.144`, PW Tobias2004!, via pty-Skript).
 - **Remote-Dienste laufen im Always-on-Container** (`docker compose -f docker-compose.live.yml up -d`):
-  - API: `http://100.92.18.30:3000` → `/v1/health` ✅ `{"status":"ok"}`, Login `admin@example.com` / `admin123` ✅ (setzt `auth_token`-Cookie)
+  - API: `http://100.92.18.30:3000` → `/v1/health` ✅ `{"status":"ok"}`, Login `admin` / `admin` ✅ (setzt `auth_token`-Cookie)
   - Web: `http://100.92.18.30:5173` ✅ HTTP 200
 - **Tailscale-IP `100.125.171.23` ist veraltet (offline)** — immer `100.92.18.30` verwenden.
 - Remote läuft als Docker-Container mit Bind-Mounts aus `/home/tobi/HomeERP` → Live-Editing funktioniert (tsx watch / Vite HMR).
@@ -62,7 +62,7 @@ curl -s http://100.92.18.30:5173/                 # vom Host aus testen
 
 ### Login (lokal & remote)
 - Endpoint: `POST http://<host>:3000/v1/auth/login`
-- Credentials: `admin@example.com` / `admin123`
+- Credentials: `admin` / `admin`
 - Auth-Cookie wird als `auth_token` (HttpOnly) gesetzt.
 - `GET http://<host>:3000/v1/auth/me` → aktueller Nutzer
 
@@ -189,7 +189,7 @@ Format: Zeit (UTC) → Befehl → Ergebnis/Grund.
 | 20:48 | `docker compose exec api pnpm --filter @homeerp/modules-* build` | ✅ OK | Alle Module gebaut |
 | 20:50 | `docker compose restart api` (remote) | ✅ OK | API startet stabil |
 | 20:51 | `curl http://100.92.18.30:3000/v1/health` | ✅ 200 `{"status":"ok"}` | API erreichbar via Tailscale IP |
-| 20:51 | `POST /v1/auth/login` mit admin@example.com/admin123 | ✅ 200 + `auth_token`-Cookie | Login funktioniert via Tailscale IP |
+| 20:51 | `POST /v1/auth/login` mit admin/admin | ✅ 200 + `auth_token`-Cookie | Login funktioniert via Tailscale IP |
 | 20:51 | `curl http://100.92.18.30:5173/` | ✅ 200 (767 Byte) | Web UI erreichbar via Tailscale IP |
 | 21:27 | `docker compose -f docker-compose.live.yml restart api` + curl login+scan | ✅ OK | API lädt neuen Code nach `docker compose restart api` (tsx watch lädt nach `git pull` nicht neu) |
 | 21:31 | `docker compose -f docker-compose.live.yml restart api` | ✅ OK | Stock-INSERT mit allen Parametern (keine Literal-Parameter-Mischung) |

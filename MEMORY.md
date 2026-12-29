@@ -18,7 +18,7 @@
 ## Access
 - `https://homeerp.duckdns.org` — Web UI (HTTPS, camera works on iOS)
 - `https://homeerp.duckdns.org/v1/health` — API health
-- Login: `admin@example.com` / `admin123` ✅ working
+- Login: `admin` / `admin` ✅ working
 
 ## Known issues (all resolved)
 - VITE_API_URL → https://homeerp.duckdns.org/v1 (was internal IP)

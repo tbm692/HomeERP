@@ -21,8 +21,10 @@ async function seed() {
     const db = await getDb();
 
     // Create admin user
-    const adminEmail = 'admin@example.com';
-    const adminPassword = 'admin123'; // Change immediately after first login!
+    const adminEmail = 'admin'
+    const adminPassword = 'admin';
+    const adminEmail = 'admin'
+    const adminPassword = 'admin'; // Change immediately after first login!
     
     const existingAdmin = await db.select().from(schema.users).where(eq(schema.users.email, adminEmail)).limit(1);
     
@@ -39,7 +41,7 @@ async function seed() {
       }).returning();
       adminUser = user;
       console.log('Created admin user:', adminEmail);
-      console.log('⚠️  Default password: admin123 - CHANGE IMMEDIATELY!');
+      console.log('⚠️  Default password: admin - CHANGE IMMEDIATELY!');
     } else {
       adminUser = existingAdmin[0];
       console.log('Admin user already exists');

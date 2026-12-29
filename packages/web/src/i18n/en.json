@@ -35,7 +35,7 @@
     "password": "Password",
     "submit": "Sign in",
     "submitting": "Signing in...",
-    "hint": "Default: admin@example.com / admin123",
+    "hint": "Default: admin / admin",
     "failed": "Sign in failed"
   },
   "settings": {
