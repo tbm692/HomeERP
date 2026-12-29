@@ -200,3 +200,6 @@ Format: Zeit (UTC) → Befehl → Ergebnis/Grund.
 | 22:04 | `docker compose -f docker-compose.live.yml up -d api web` (Remote) | ✅ OK | CORS erlaubt nun Tailscale-IP-Origin (`100.92.18.30:5173`, `:3000`); VITE_API_URL auf Remote-IP gesetzt; Web-UI lädt ohne Weißes-Fläche |
 
 **Erkenntnis:** SSH-Zugang funktioniert mit dem übermittelten Passwort, nicht mit dem scp-manager-Eintrag. Die alte Tailscale-IP `100.125.171.23` ist offline — der Server ist unter `100.92.18.30` erreichbar.
+### Kamera auf iOS
+- Auf iPhone/iOS (Safari) kann die Kamera manchmal nicht gestartet werden, selbst ueber HTTPS. Dann: manuelle Eingabe nutzen (Barcode tippen) - gleicher Flow, gleiche Confirm/Discard-Logik.
+- Kamera-Constraints sind jetzt minimal ({ facingMode: 'environment' }) fuer maximale Geraetekompatibilitaet.
