@@ -216,7 +216,7 @@ export function ScannerPage() {
       });
       await qrcodeRef.current.start(
         { facingMode: 'environment' },
-        { fps: 20, qrbox: { width: 300, height: 300 } },
+        { fps: 20 },
         (decodedText: string) => {
           stopCamera();
           handleBarcode(decodedText);
