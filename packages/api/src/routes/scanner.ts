@@ -58,7 +58,7 @@ async function ensureDevSchema() {
   // real Postgres.
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS locations (
-      id UUID PRIMARY KEY,
+      id UUID,
       code VARCHAR(50),
       name VARCHAR(100),
       type VARCHAR(20),
@@ -70,7 +70,7 @@ async function ensureDevSchema() {
     )`);
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS units (
-      id UUID PRIMARY KEY,
+      id UUID,
       code VARCHAR(20),
       name VARCHAR(50),
       symbol VARCHAR(10),
@@ -84,7 +84,7 @@ async function ensureDevSchema() {
     )`);
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS categories (
-      id UUID PRIMARY KEY,
+      id UUID,
       name VARCHAR(100),
       slug VARCHAR(120),
       is_active BOOLEAN,
@@ -94,7 +94,7 @@ async function ensureDevSchema() {
     )`);
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS products (
-      id UUID PRIMARY KEY,
+      id UUID,
       barcode VARCHAR(100),
       name VARCHAR(200),
       description TEXT,
@@ -115,7 +115,7 @@ async function ensureDevSchema() {
     )`);
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS stock (
-      id UUID PRIMARY KEY,
+      id UUID,
       product_id UUID,
       location_id UUID,
       unit_id UUID,
@@ -137,7 +137,7 @@ async function ensureDevSchema() {
     )`);
   await pgPool.query(`
     CREATE TABLE IF NOT EXISTS stock_movements (
-      id UUID PRIMARY KEY,
+      id UUID,
       movement_number VARCHAR(50),
       type VARCHAR(20),
       reason VARCHAR(30),
