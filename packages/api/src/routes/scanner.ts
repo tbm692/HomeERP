@@ -73,6 +73,7 @@ const lookupResponseSchema = z.object({
     fiber_per_100g: z.number().nullable(),
   }).nullable(),
   stock_quantity: z.number().default(0),
+  customFields: z.record(z.string(), z.string()).nullable(),
 });
 
 async function lookupOpenFoodFacts(barcode: string) {
@@ -302,6 +303,12 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
       for (const s of stockResult.rows) {
         stockQty += Number(s.quantity ?? 0);
       }
+      // customFields: meta entries excluding known OFF-derived keys
+      const KNOWN = ['source','brand','quantity','categories','imageUrl','nutrition'];
+      const customFields: Record<string, string> = {};
+      for (const [k, v] of Object.entries(meta)) {
+        if (!KNOWN.includes(k) && typeof v === 'string') customFields[k] = v;
+      }
       return {
         exists: true,
         barcode,
@@ -321,6 +328,7 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
           fiber_per_100g: nutr.fiber_per_100g ?? null,
         },
         stock_quantity: stockQty,
+        customFields,
       };
     }
 
@@ -337,6 +345,7 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
         categories: null,
         nutrition: null,
         stock_quantity: 0,
+        customFields: {},
       };
     }
 
@@ -350,6 +359,7 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
       categories: enriched.categories ?? null,
       nutrition: enriched.nutrition ?? null,
       stock_quantity: 0,
+      customFields: {},
     };
   });
 

@@ -137,6 +137,9 @@ export function ScannerPage() {
       const res = await api.post<LookupResult>('/scanner/lookup', { barcode });
       setLookup(res.data);
       setResult(null);
+      setCustomFields(res.data.customFields
+        ? Object.entries(res.data.customFields).map(([k, v]) => ({ key: k, value: v }))
+        : []);
       setDiscarded(null);
       setCustomFields([]);
     } catch (err: any) {
