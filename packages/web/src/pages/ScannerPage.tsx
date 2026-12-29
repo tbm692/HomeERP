@@ -216,7 +216,15 @@ export function ScannerPage() {
       });
       await qrcodeRef.current.start(
         { facingMode: 'environment' },
-        { fps: 20 },
+        {
+          fps: 20,
+          // Kleine, sichtbare Scan-Box (~50% der kleineren Kameraseite, mind. 150px).
+          // Barcode aus kurzer Distanz in die Box halten → füllt die Box → gute Erkennung.
+          qrbox: (vw: number, vh: number) => {
+            const side = Math.max(150, Math.floor(Math.min(vw, vh) * 0.5));
+            return { width: side, height: side };
+          }
+        },
         (decodedText: string) => {
           stopCamera();
           handleBarcode(decodedText);
