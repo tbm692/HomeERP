@@ -221,7 +221,7 @@ export function ScannerPage() {
           // Kleine, sichtbare Scan-Box (~50% der kleineren Kameraseite, mind. 150px).
           // Barcode aus kurzer Distanz in die Box halten → füllt die Box → gute Erkennung.
           qrbox: (vw: number, vh: number) => {
-            const side = Math.max(150, Math.floor(Math.min(vw, vh) * 0.5));
+            const side = Math.max(100, Math.floor(Math.min(vw, vh) * 0.4));
             return { width: side, height: side };
           }
         },
