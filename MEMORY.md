@@ -21,6 +21,8 @@
 - Login: `admin@example.com` / `admin123` ✅ working
 
 ## Known issues (all resolved)
-- VITE_API_URL was http://100.92.18.30:3000 (internal IP) → https://homeerp.duckdns.org/v1
-- CORS_ORIGIN didn't include https://homeerp.duckdns.org → added
-- Duplicate /v1/ prefix in frontend API calls (baseURL already had /v1) → removed from useAuth.tsx and api.ts
+- VITE_API_URL → https://homeerp.duckdns.org/v1 (was internal IP)
+- CORS_ORIGIN → added https://homeerp.duckdns.org
+- Duplicate /v1/ prefix in frontend API calls → removed from useAuth.tsx, api.ts, ScannerPage.tsx
+- Scanner stop camera → removed cameraStarted from stopCamera deps (stale closure)
+- Browser cache: clear iPhone Safari cache to pick up fixed JS
