@@ -214,33 +214,17 @@ export function ScannerPage() {
         verbose: false,
         useBarCodeDetectorIfSupported: true,
       });
-      // Start camera with higher resolution first (better scanning distance).
-      // If that fails on some devices, fall back to minimal constraints.
-      try {
-        await qrcodeRef.current.start(
-          { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
-          { fps: 20, qrbox: { width: 300, height: 300 } },
-          (decodedText: string) => {
-            stopCamera();
-            handleBarcode(decodedText);
-          },
-          () => {
-            // ignore per-scan decode errors
-          }
-        );
-      } catch {
-        await qrcodeRef.current.start(
-          { facingMode: 'environment' },
-          { fps: 20, qrbox: { width: 300, height: 300 } },
-          (decodedText: string) => {
-            stopCamera();
-            handleBarcode(decodedText);
-          },
-          () => {
-            // ignore per-scan decode errors
-          }
-        );
-      }
+      await qrcodeRef.current.start(
+        { facingMode: 'environment' },
+        { fps: 20, qrbox: { width: 300, height: 300 } },
+        (decodedText: string) => {
+          stopCamera();
+          handleBarcode(decodedText);
+        },
+        () => {
+          // ignore per-scan decode errors
+        }
+      );
       setCameraStarted(true);
       setScanning(true);
     } catch (err: any) {
