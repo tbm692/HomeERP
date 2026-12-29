@@ -63,13 +63,13 @@ export function ScannerPage() {
   }, []);
 
   const stopCamera = useCallback(() => {
-    if (qrcodeRef.current && cameraStarted) {
+    if (qrcodeRef.current) {
       qrcodeRef.current.stop().catch(() => {});
       qrcodeRef.current.clear().catch(() => {});
     }
     setCameraStarted(false);
     setScanning(false);
-  }, [cameraStarted]);
+  }, []);
 
   const scanBarcode = useCallback(async (barcode: string) => {
     setLoading(true);
