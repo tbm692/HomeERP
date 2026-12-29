@@ -4,11 +4,13 @@
 // (free, no API key) and fall back to manual entry if the code is unknown.
 //
 // Flow:
-// 1. Look up product by barcode in local DB.
-// 2. If missing, query Open Food Facts for name/brand/image/quantity.
-// 3. Create product if still missing (category "Sonstiges", unit "Stück").
-// 4. Book +1 (or requested quantity) into stock at the default location.
-// 5. Record a stock movement (receipt / purchase).
+// 1. POST /scanner/lookup — read-only: find product by barcode or enrich from Open Food Facts.
+//    Returns product info incl. nutrition per 100g (sugar/salt/fat/…) and current stock qty.
+//    Does NOT write anything to the database.
+// 2. POST /scanner/confirm — only writes when action is 'purchase':
+//    create product (if missing, with nutrition + custom fields stored in metadata)
+//    and book +quantity into stock, record movement.
+//    action 'discard' writes nothing (e.g. we already have it at home or it's too sugary).
 //
 // Auth: cookie or API key, scope stock:write.
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
@@ -18,32 +20,112 @@ import { pgPool } from '@homeerp/db-postgres';
 
 const OPENFOODFACTS_URL = process.env.OPENFOODFACTS_BASE_URL ?? 'https://world.openfoodfacts.org';
 
-const scanBodySchema = z.object({
+// --- nutrition extraction from Open Food Facts nutriments -------------------
+function extractNutrition(nutriments: any = {}) {
+  const get = (key: string) => {
+    const v = nutriments[key];
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+  return {
+    sugar_per_100g: get('sugars_100g') ?? get('sugar_100g'),
+    salt_per_100g: get('salt_100g'),
+    fat_per_100g: get('fat_100g'),
+    saturated_fat_per_100g: get('saturated-fat_100g'),
+    carbohydrates_per_100g: get('carbohydrates_100g'),
+    proteins_per_100g: get('proteins_100g'),
+    energy_kcal_per_100g: get('energy-kcal_100g'),
+    fiber_per_100g: get('fiber_100g'),
+  };
+}
+
+// --- JSONB metadata helpers ------------------------------------------------
+function parseMetadata(value: any) {
+  if (!value) return {};
+  if (typeof value === 'string') {
+    try { return JSON.parse(value); } catch { return {}; }
+  }
+  return value;
+}
+
+// --- Open Food Facts enrichment (read-only) --------------------------------
+const lookupBodySchema = z.object({
+  barcode: z.string().min(1).max(100).trim(),
+});
+
+const lookupResponseSchema = z.object({
+  exists: z.boolean(),
+  barcode: z.string(),
+  name: z.string(),
+  brand: z.string().nullable(),
+  imageUrl: z.string().nullable(),
+  quantity: z.string().nullable(),
+  categories: z.string().nullable(),
+  nutrition: z.object({
+    sugar_per_100g: z.number().nullable(),
+    salt_per_100g: z.number().nullable(),
+    fat_per_100g: z.number().nullable(),
+    saturated_fat_per_100g: z.number().nullable(),
+    carbohydrates_per_100g: z.number().nullable(),
+    proteins_per_100g: z.number().nullable(),
+    energy_kcal_per_100g: z.number().nullable(),
+    fiber_per_100g: z.number().nullable(),
+  }).nullable(),
+  stock_quantity: z.number().default(0),
+});
+
+async function lookupOpenFoodFacts(barcode: string) {
+  try {
+    const res = await fetch(`${OPENFOODFACTS_URL}/api/v0/product/${barcode}.json`, {
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!res.ok) return null;
+    const data: any = await res.json();
+    if (data.status !== 1 || !data.product) return null;
+    const p = data.product;
+    return {
+      name: p.product_name || p.product_name_de || p.product_name_en || null,
+      brand: p.brands || null,
+      quantity: p.quantity || null,
+      imageUrl: p.image_url || p.image_front_url || null,
+      categories: p.categories || null,
+      nutrition: extractNutrition(p.nutriments ?? {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+// --- confirm endpoint schemas ----------------------------------------------
+const confirmBodySchema = z.object({
   barcode: z.string().min(1).max(100).trim(),
   locationId: z.string().uuid().optional(),
   quantity: z.string().regex(/^\d+(\.\d{1,3})?$/).default('1'),
-  unitId: z.string().uuid().optional()
+  unitId: z.string().uuid().optional(),
+  action: z.enum(['purchase', 'discard']),
+  customFields: z.record(z.string(), z.string()).default({}),
 });
 
-const scanResponseSchema = z.object({
+const confirmResponseSchema = z.object({
+  action: z.enum(['purchase', 'discard']),
   product: z.object({
     id: z.string().uuid(),
     barcode: z.string(),
-    name: z.string(),
-    created: z.boolean()
-  }),
+    name: z.string()
+  }).nullable(),
   stock: z.object({
     id: z.string().uuid(),
     productId: z.string().uuid(),
     locationId: z.string().uuid(),
     quantity: z.string()
-  }),
+  }).nullable(),
   movement: z.object({
     id: z.string().uuid(),
     type: z.string(),
     reason: z.string(),
     quantity: z.string()
-  })
+  }).nullable(),
 });
 
 const defaultLocationId = '00000000-0000-0000-0000-000000000001';
@@ -186,44 +268,103 @@ async function ensureDevSchema() {
   return createdBy;
 }
 
-async function lookupOpenFoodFacts(barcode: string) {
-  try {
-    const res = await fetch(`${OPENFOODFACTS_URL}/api/v0/product/${barcode}.json`, {
-      signal: AbortSignal.timeout(8000)
-    });
-    if (!res.ok) return null;
-    const data: any = await res.json();
-    if (data.status !== 1 || !data.product) return null;
-    const p = data.product;
-    return {
-      name: p.product_name || p.product_name_de || p.product_name_en || null,
-      brand: p.brands || null,
-      quantity: p.quantity || null,
-      imageUrl: p.image_url || p.image_front_url || null,
-      categories: p.categories || null
-    };
-  } catch {
-    return null;
-  }
-}
-
 export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
-  app.post('/scanner/scan', {
+  // 1. LOOKUP — read-only, nothing written to the database.
+  app.post('/scanner/lookup', {
     schema: {
-      body: scanBodySchema,
-      response: {
-        200: scanResponseSchema,
-        400: z.object({ error: z.string(), message: z.string() }),
-        401: z.object({ error: z.string(), code: z.string(), message: z.string() }),
-        403: z.object({ error: z.string(), code: z.string(), message: z.string() })
-      },
+      body: lookupBodySchema,
+      response: { 200: lookupResponseSchema },
       tags: ['Scanner'],
-      summary: 'Scan a barcode and book the product into stock',
+      summary: 'Look up product by barcode without writing anything',
       security: [{ cookieAuth: [] }, { apiKeyAuth: [] }]
     },
     preHandler: [app.requireScope('stock:write')]
   }, async (request, reply) => {
-    const { barcode, locationId, quantity, unitId } = request.body;
+    const { barcode } = request.body;
+    await ensureDevSchema();
+
+    // 1a. Local product lookup
+    const existing = await pgPool.query(
+      'SELECT id, barcode, name, metadata FROM products WHERE barcode = $1 LIMIT 1',
+      [barcode]
+    );
+
+    if (existing.rows[0]) {
+      const row = existing.rows[0];
+      const meta = parseMetadata(row.metadata);
+      const nutr = meta.nutrition ?? {};
+      // Current stock quantity across all locations
+      const stockResult = await pgPool.query(
+        'SELECT quantity FROM stock WHERE product_id = $1',
+        [row.id]
+      );
+      let stockQty = 0;
+      for (const s of stockResult.rows) {
+        stockQty += Number(s.quantity ?? 0);
+      }
+      return {
+        exists: true,
+        barcode,
+        name: row.name,
+        brand: meta.brand ?? null,
+        imageUrl: meta.imageUrl ?? null,
+        quantity: meta.quantity ?? null,
+        categories: meta.categories ?? null,
+        nutrition: {
+          sugar_per_100g: nutr.sugar_per_100g ?? null,
+          salt_per_100g: nutr.salt_per_100g ?? null,
+          fat_per_100g: nutr.fat_per_100g ?? null,
+          saturated_fat_per_100g: nutr.saturated_fat_per_100g ?? null,
+          carbohydrates_per_100g: nutr.carbohydrates_per_100g ?? null,
+          proteins_per_100g: nutr.proteins_per_100g ?? null,
+          energy_kcal_per_100g: nutr.energy_kcal_per_100g ?? null,
+          fiber_per_100g: nutr.fiber_per_100g ?? null,
+        },
+        stock_quantity: stockQty,
+      };
+    }
+
+    // 1b. Not local — enrich via Open Food Facts (read-only, no writes)
+    const enriched = await lookupOpenFoodFacts(barcode);
+    if (!enriched) {
+      return {
+        exists: false,
+        barcode,
+        name: `Produkt ${barcode}`,
+        brand: null,
+        imageUrl: null,
+        quantity: null,
+        categories: null,
+        nutrition: null,
+        stock_quantity: 0,
+      };
+    }
+
+    return {
+      exists: false,
+      barcode,
+      name: enriched.name ?? `Produkt ${barcode}`,
+      brand: enriched.brand ?? null,
+      imageUrl: enriched.imageUrl ?? null,
+      quantity: enriched.quantity ?? null,
+      categories: enriched.categories ?? null,
+      nutrition: enriched.nutrition ?? null,
+      stock_quantity: 0,
+    };
+  });
+
+  // 2. CONFIRM — only writes on 'purchase'; 'discard' writes nothing.
+  app.post('/scanner/confirm', {
+    schema: {
+      body: confirmBodySchema,
+      response: { 200: confirmResponseSchema },
+      tags: ['Scanner'],
+      summary: 'Confirm (purchase) or discard a scanned product',
+      security: [{ cookieAuth: [] }, { apiKeyAuth: [] }]
+    },
+    preHandler: [app.requireScope('stock:write')]
+  }, async (request, reply) => {
+    const { barcode, locationId, quantity, unitId, action, customFields } = request.body;
     const authUser = request.authUser;
 
     if (!authUser) {
@@ -234,53 +375,49 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
       });
     }
 
-    const createdBy = await ensureDevSchema();
+    await ensureDevSchema();
     const targetLocationId = locationId ?? defaultLocationId;
     const targetUnitId = unitId ?? defaultUnitId;
 
-    // 1. Local product lookup
-    const existingResult = await pgPool.query(
-      'SELECT id, name FROM products WHERE barcode = $1 LIMIT 1',
+    if (action === 'discard') {
+      return { action: 'discard', product: null, stock: null, movement: null };
+    }
+
+    // action === 'purchase'
+    // Find or create product
+    const existing = await pgPool.query(
+      'SELECT id FROM products WHERE barcode = $1 LIMIT 1',
       [barcode]
     );
-
     let productId: string;
-    let productCreated = false;
-    let productName: string;
-
-    if (existingResult.rows[0]) {
-      productId = existingResult.rows[0].id;
-      productName = existingResult.rows[0].name;
+    if (existing.rows[0]) {
+      productId = existing.rows[0].id;
     } else {
-      // 2. Enrich via Open Food Facts
       const enriched = await lookupOpenFoodFacts(barcode);
-      productName = enriched?.name ?? `Produkt ${barcode}`;
-
-      // 3. Create product
+      const meta: any = {
+        source: 'openfoodfacts',
+        brand: enriched?.brand ?? null,
+        quantity: enriched?.quantity ?? null,
+        categories: enriched?.categories ?? null,
+        imageUrl: enriched?.imageUrl ?? null,
+        nutrition: enriched?.nutrition ?? null,
+        ...customFields,
+      };
       const productInsertResult = await pgPool.query(
         `INSERT INTO products (id, barcode, name, category_id, unit_id, metadata, created_by, updated_by, created_at, updated_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $7, NOW(), NOW())
          RETURNING id, barcode, name`,
-        [randomUUID(), barcode, productName, defaultCategoryId, targetUnitId,
-          JSON.stringify(enriched ? {
-            source: 'openfoodfacts',
-            brand: enriched.brand,
-            quantity: enriched.quantity,
-            categories: enriched.categories,
-            imageUrl: enriched.imageUrl
-          } : { source: 'manual' }),
-          authUser.id]
+        [randomUUID(), barcode, enriched?.name ?? `Produkt ${barcode}`, defaultCategoryId, targetUnitId,
+          JSON.stringify(meta), authUser.id]
       );
       productId = productInsertResult.rows[0].id;
-      productCreated = true;
     }
 
-    // 4. Book into stock at the target location (upsert: increment if exists)
+    // Book into stock at the target location (upsert: increment if exists)
     const stockResult = await pgPool.query(
       'SELECT id, quantity FROM stock WHERE product_id = $1 AND location_id = $2 LIMIT 1',
       [productId, targetLocationId]
     );
-
     const newQty = (parseFloat(stockResult.rows[0]?.quantity ?? '0') + parseFloat(quantity)).toFixed(3);
     const nowISO = new Date().toISOString();
     let stockId: string;
@@ -301,33 +438,24 @@ export const scannerRoutes: FastifyPluginAsyncZod = async (app) => {
       stockId = stockInsertResult.rows[0].id;
     }
 
-    // 5. Record movement
+    // Record movement
     const movementResult = await pgPool.query(
       `INSERT INTO stock_movements (id, movement_number, type, reason, product_id, to_location_id, unit_id, quantity, notes, created_by, created_at)
        VALUES ($1, $2, 'receipt', 'purchase', $3, $4, $5, $6, $7, $8, NOW())
        RETURNING id, type, reason, quantity`,
-      [randomUUID(), `SCN-${Date.now()}`, productId, targetLocationId, targetUnitId, quantity, `Barcode scan: ${barcode}`, createdBy]
+      [randomUUID(), `SCN-${Date.now()}`, productId, targetLocationId, targetUnitId, quantity, `Barcode scan: ${barcode}`, authUser.id]
     );
 
     return {
-      product: {
-        id: productId,
-        barcode,
-        name: productName,
-        created: productCreated
-      },
-      stock: {
-        id: stockId,
-        productId,
-        locationId: targetLocationId,
-        quantity: newQty
-      },
+      action: 'purchase',
+      product: { id: productId, barcode, name: enriched?.name ?? `Produkt ${barcode}` },
+      stock: { id: stockId, productId, locationId: targetLocationId, quantity: newQty },
       movement: {
         id: movementResult.rows[0].id,
         type: movementResult.rows[0].type,
         reason: movementResult.rows[0].reason,
-        quantity: String(movementResult.rows[0].quantity)
-      }
+        quantity: String(movementResult.rows[0].quantity),
+      },
     };
   });
 };
