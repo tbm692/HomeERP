@@ -2,7 +2,7 @@
   "name": "@homeerp/db-postgres",
   "version": "0.0.0",
   "private": true,
-  "main": "dist/index.js",
+  "main": "src/index.ts",
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc -b --noEmit 2>/dev/null || tsc --noEmit",
