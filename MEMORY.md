@@ -24,5 +24,7 @@
 - VITE_API_URL → https://homeerp.duckdns.org/v1 (was internal IP)
 - CORS_ORIGIN → added https://homeerp.duckdns.org
 - Duplicate /v1/ prefix in frontend API calls → removed from useAuth.tsx, api.ts, ScannerPage.tsx
-- Scanner stop camera → removed cameraStarted from stopCamera deps (stale closure)
+- Scanner stop camera → removed cameraStarted from stopCamera deps + condition (stale closure)
+- pg-mem PRIMARY KEY → removed from scanner.ts CREATE TABLE statements
+- API module resolution → main: src/index.ts in container node_modules
 - Browser cache: clear iPhone Safari cache to pick up fixed JS
